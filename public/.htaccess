@@ -1,0 +1,31 @@
+<IfModule mod_rewrite.c>
+  <IfModule mod_negotiation.c>
+    Options -MultiViews -Indexes
+  </IfModule>
+
+  RewriteEngine On
+
+  # Handle Authorization Header
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+  # API Routes - Send to Laravel (index.php)
+  # Adjust this pattern to match your actual API routes
+  RewriteCond %{REQUEST_URI} ^/api/ [OR]
+  RewriteCond %{HTTP:Accept} application/json [OR]
+  RewriteCond %{HTTP:X-Requested-With} XMLHttpRequest
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^ index.php [L]
+
+  # Redirect Trailing Slashes If Not A Folder
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_URI} (.+)/$
+  RewriteRule ^ %1 [L,R=301]
+
+  # Frontend Routes - Send to React (index.html)
+  # Skip if file or directory exists
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ index.html [L]
+</IfModule>

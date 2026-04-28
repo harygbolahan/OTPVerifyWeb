@@ -1,0 +1,342 @@
+This file contains the sections to add to ApiDocumentation.jsx before the closing </motion.div> of server2
+
+            {/* Server 3 Section */}
+            {activeSection === "server3" && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="space-y-6"
+              >
+                <div className="bg-linear-to-br from-green-500 to-emerald-600 rounded-[24px] p-6 text-white shadow-xl">
+                  <h2 className="text-2xl font-bold mb-2">
+                    Server 3 - All Countries
+                  </h2>
+                  <p className="text-white/90">
+                    Access 205 countries with multiple providers
+                  </p>
+                </div>
+
+                {/* Get Provider */}
+                <div className="bg-white dark:bg-gray-800 rounded-[24px] p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
+                    Get Provider
+                  </h3>
+                  <div className="space-y-4">
+                    <div>
+                      <div className="flex items-center gap-2 mb-3">
+                        <EndpointBadge method="GET" />
+                        <span className="text-sm font-mono text-gray-600 dark:text-gray-400">
+                          /user/service/3/provider
+                        </span>
+                      </div>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                        Fetch available providers for Server 3
+                      </p>
+                    </div>
+
+                    <div>
+                      <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        Sample Response
+                      </h4>
+                      <CodeBlock
+                        code={`{
+  "service": "All countries (server 3)",
+  "provider": {
+    "swift": "USA Number",
+    "all_countries": "All countries"
+  }
+}`}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Get Countries */}
+                <div className="bg-white dark:bg-gray-800 rounded-[24px] p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
+                    Get Countries
+                  </h3>
+                  <div className="space-y-4">
+                    <div>
+                      <div className="flex items-center gap-2 mb-3">
+                        <EndpointBadge method="GET" />
+                        <span className="text-sm font-mono text-gray-600 dark:text-gray-400">
+                          /user/service/3/countries
+                        </span>
+                      </div>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                        Fetch available countries for Server 3
+                      </p>
+                    </div>
+
+                    <div>
+                      <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        Sample Response
+                      </h4>
+                      <CodeBlock
+                        code={`{
+  "service": "All countries (server 3)",
+  "countries": [
+    {
+      "name": "United States",
+      "code": "1"
+    },
+    {
+      "name": "Kazakhstan",
+      "code": "2"
+    },
+    {
+      "name": "China",
+      "code": "3"
+    },
+    {
+      "name": "Russia",
+      "code": "4"
+    },
+    {
+      "name": "USA",
+      "code": "5"
+    },
+    {
+      "name": "Malaysia",
+      "code": "6"
+    }
+  ]
+}`}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Get Services (All) */}
+                <div className="bg-white dark:bg-gray-800 rounded-[24px] p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
+                    Get Services (All Countries)
+                  </h3>
+                  <div className="space-y-4">
+                    <div>
+                      <div className="flex items-center gap-2 mb-3">
+                        <EndpointBadge method="GET" />
+                        <span className="text-sm font-mono text-gray-600 dark:text-gray-400">
+                          /user/service/3/services
+                        </span>
+                      </div>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                        Fetch all available services for Server 3
+                      </p>
+                    </div>
+
+                    <div>
+                      <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        Sample Response
+                      </h4>
+                      <CodeBlock
+                        code={`{
+  "service": "All countries (server 3)",
+  "services": [
+    {
+      "name": "VKontakte",
+      "code": "1"
+    },
+    {
+      "name": "WeChat",
+      "code": "2"
+    },
+    {
+      "name": "Telegram",
+      "code": "3"
+    },
+    {
+      "name": "OK",
+      "code": "4"
+    },
+    {
+      "name": "Instagram",
+      "code": "5"
+    },
+    {
+      "name": "Whatsapp",
+      "code": "6"
+    }
+  ]
+}`}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Get Services (USA) */}
+                <div className="bg-white dark:bg-gray-800 rounded-[24px] p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
+                    Get Services (USA Provider)
+                  </h3>
+                  <div className="space-y-4">
+                    <div>
+                      <div className="flex items-center gap-2 mb-3">
+                        <EndpointBadge method="GET" />
+                        <span className="text-sm font-mono text-gray-600 dark:text-gray-400">
+                          /user/service/3/services?provider=swift
+                        </span>
+                      </div>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                        Fetch USA services with pricing and stock information
+                      </p>
+                    </div>
+
+                    <div>
+                      <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        Query Parameters
+                      </h4>
+                      <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-3 mb-3">
+                        <code className="text-sm">provider=swift</code>
+                      </div>
+                    </div>
+
+                    <div>
+                      <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        Sample Response
+                      </h4>
+                      <CodeBlock
+                        code={`{
+  "service": "All countries (server 3)",
+  "services": [
+    {
+      "id": "whatsapp",
+      "name": "WhatsApp",
+      "stock": 441,
+      "amount": 3025000,
+      "max": "0.48"
+    },
+    {
+      "id": "google",
+      "name": "Google / Gmail",
+      "stock": 2684,
+      "amount": 1714600,
+      "max": "0.34"
+    },
+    {
+      "id": "telegram",
+      "name": "Telegram",
+      "stock": 985,
+      "amount": 3226600,
+      "max": "0.64"
+    }
+  ]
+}`}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Get Price (All Countries) */}
+                <div className="bg-white dark:bg-gray-800 rounded-[24px] p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
+                    Get Price (All Countries)
+                  </h3>
+                  <div className="space-y-4">
+                    <div>
+                      <div className="flex items-center gap-2 mb-3">
+                        <EndpointBadge method="POST" />
+                        <span className="text-sm font-mono text-gray-600 dark:text-gray-400">
+                          /user/service/3/price
+                        </span>
+                      </div>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                        Get pricing for a specific country and service
+                      </p>
+                      <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3 border border-blue-200 dark:border-blue-800">
+                        <p className="text-sm text-blue-800 dark:text-blue-300">
+                          <strong>Note:</strong> USA provider services already include pricing in the services response
+                        </p>
+                      </div>
+                    </div>
+
+                    <div>
+                      <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        Request Body
+                      </h4>
+                      <CodeBlock
+                        code={`{
+  "country": "1",
+  "service": "3"
+}`}
+                      />
+                    </div>
+
+                    <div>
+                      <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        Sample Response
+                      </h4>
+                      <CodeBlock
+                        code={`{
+  "status": "success",
+  "server": "All countries (server 3)",
+  "data": {
+    "price": 2400,
+    "currency": "NGN"
+  }
+}`}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Buy Number */}
+                <div className="bg-white dark:bg-gray-800 rounded-[24px] p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
+                    Buy Number
+                  </h3>
+                  <div className="space-y-4">
+                    <div>
+                      <div className="flex items-center gap-2 mb-3">
+                        <EndpointBadge method="POST" />
+                        <span className="text-sm font-mono text-gray-600 dark:text-gray-400">
+                          /user/service/3/purchase
+                        </span>
+                      </div>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                        Purchase a phone number for SMS verification
+                      </p>
+                      <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3 border border-blue-200 dark:border-blue-800">
+                        <p className="text-sm text-blue-800 dark:text-blue-300">
+                          <strong>Tip:</strong> Use "swift" as country code for USA numbers
+                        </p>
+                      </div>
+                    </div>
+
+                    <div>
+                      <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        Request Body
+                      </h4>
+                      <CodeBlock
+                        code={`{
+  "country": "1",
+  "service": "3"
+}`}
+                      />
+                    </div>
+
+                    <div>
+                      <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        Sample Response
+                      </h4>
+                      <CodeBlock
+                        code={`{
+  "status": "success",
+  "server": "All countries (server 3)",
+  "data": {
+    "number_order_id": "TEST_69A356ACB49E3",
+    "number": "+14924908944",
+    "activation_id": 18773265,
+    "record_id": 19,
+    "expire_at": "2026-02-28T21:17:16.743740Z",
+    "cost": 2400,
+    "server_id": "3"
+  }
+}`}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
