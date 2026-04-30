@@ -28,13 +28,19 @@ export default function TransactionManagement() {
     loadTransactions();
   }, [currentPage, perPage]);
 
-  const loadTransactions = async () => {
-    const result = await fetchTransactions(null, currentPage, perPage);
+  const loadTransactions = async (page = currentPage, search = searchQuery) => {
+    const result = await fetchTransactions(null, page, perPage, search);
     if (result.success) {
       setTransactions(result.data.data || []);
       setTotalPages(result.data.last_page || 1);
       setTotalTransactions(result.data.total || 0);
     }
+  };
+
+  const handleSearch = (e) => {
+    e?.preventDefault();
+    setCurrentPage(1);
+    loadTransactions(1, searchQuery);
   };
 
   const handleRefresh = () => {
@@ -46,17 +52,11 @@ export default function TransactionManagement() {
     console.log("Export transactions");
   };
 
-  const filteredTransactions = transactions.filter(
-    (txn) =>
-      txn.reference?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      txn.user?.full_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      txn.user?.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      txn.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      txn.service?.toLowerCase().includes(searchQuery.toLowerCase()),
-  );
+  const filteredTransactions = transactions;
 
   const handlePageChange = (page) => {
     setCurrentPage(page);
+    loadTransactions(page, searchQuery);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -151,16 +151,24 @@ export default function TransactionManagement() {
 
         {/* Search */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search by reference, user, description, or service..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 bg-gray-50 dark:bg-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-purple focus:outline-none"
-            />
-          </div>
+          <form onSubmit={handleSearch} className="flex gap-2">
+            <div className="relative flex-1">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search by reference, user, description, or service..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-12 pr-4 py-3 bg-gray-50 dark:bg-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-purple focus:outline-none"
+              />
+            </div>
+            <button
+              type="submit"
+              className="px-6 py-3 bg-primary-purple text-white rounded-xl font-semibold hover:bg-[#7030E0] transition-colors whitespace-nowrap"
+            >
+              Search
+            </button>
+          </form>
         </div>
 
         {/* Desktop Table */}

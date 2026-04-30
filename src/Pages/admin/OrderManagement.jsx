@@ -36,8 +36,14 @@ export default function OrderManagement() {
   const [itemsPerPage, setItemsPerPage] = useState(10);
 
   useEffect(() => {
-    fetchOrders();
-  }, [fetchOrders]);
+    fetchOrders(currentPage, searchQuery);
+  }, [fetchOrders, currentPage]);
+
+  const handleSearch = (e) => {
+    e?.preventDefault();
+    setCurrentPage(1);
+    fetchOrders(1, searchQuery);
+  };
 
   const handleGetOtp = async (order) => {
     const result = await getNumberOtp(order.number);
@@ -61,28 +67,6 @@ export default function OrderManagement() {
     }
   };
 
-  const filteredOrders =
-    orders?.filter(
-      (order) =>
-        order.number?.includes(searchQuery) ||
-        order.service_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        order.country_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        order.number_order_id
-          ?.toLowerCase()
-          .includes(searchQuery.toLowerCase()) ||
-        order.server?.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        order.user?.full_name
-          ?.toLowerCase()
-          .includes(searchQuery.toLowerCase()) ||
-        order.user?.email?.toLowerCase().includes(searchQuery.toLowerCase()),
-    ) || [];
-
-  // Pagination calculations
-  const totalPages = Math.ceil(filteredOrders.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedOrders = filteredOrders.slice(startIndex, endIndex);
-
   // Reset to page 1 when search query changes
   useEffect(() => {
     setCurrentPage(1);
@@ -90,32 +74,34 @@ export default function OrderManagement() {
 
   const handlePageChange = (page) => {
     setCurrentPage(page);
+    fetchOrders(page, searchQuery);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const getPageNumbers = () => {
     const pages = [];
     const maxVisiblePages = 5;
+    const totalPagesCount = orders?.last_page || 1;
 
-    if (totalPages <= maxVisiblePages) {
-      for (let i = 1; i <= totalPages; i++) {
+    if (totalPagesCount <= maxVisiblePages) {
+      for (let i = 1; i <= totalPagesCount; i++) {
         pages.push(i);
       }
     } else {
       if (currentPage <= 3) {
         for (let i = 1; i <= 4; i++) pages.push(i);
         pages.push("...");
-        pages.push(totalPages);
-      } else if (currentPage >= totalPages - 2) {
+        pages.push(totalPagesCount);
+      } else if (currentPage >= totalPagesCount - 2) {
         pages.push(1);
         pages.push("...");
-        for (let i = totalPages - 3; i <= totalPages; i++) pages.push(i);
+        for (let i = totalPagesCount - 3; i <= totalPagesCount; i++) pages.push(i);
       } else {
         pages.push(1);
         pages.push("...");
         for (let i = currentPage - 1; i <= currentPage + 1; i++) pages.push(i);
         pages.push("...");
-        pages.push(totalPages);
+        pages.push(totalPagesCount);
       }
     }
 
@@ -162,11 +148,11 @@ export default function OrderManagement() {
               Order Management
             </h1>
             <p className="text-gray-600 dark:text-gray-400 mt-1 text-sm">
-              {orders?.length || 0} orders found
+              {orders?.total || 0} orders found
             </p>
           </div>
           <button
-            onClick={() => fetchOrders()}
+            onClick={() => fetchOrders(currentPage, searchQuery)}
             disabled={loading}
             className="self-start sm:self-auto flex items-center gap-2 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-xl font-semibold border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
           >
@@ -177,16 +163,24 @@ export default function OrderManagement() {
 
         {/* Search */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search by number, service, country, server, user..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 bg-gray-50 dark:bg-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-purple focus:outline-none"
-            />
-          </div>
+          <form onSubmit={handleSearch} className="relative flex gap-2">
+            <div className="relative flex-1">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search by number, service, country, server, user..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-12 pr-4 py-3 bg-gray-50 dark:bg-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-purple focus:outline-none"
+              />
+            </div>
+            <button
+              type="submit"
+              className="px-6 py-3 bg-primary-purple text-white rounded-xl font-semibold hover:bg-[#7030E0] transition-colors whitespace-nowrap"
+            >
+              Search
+            </button>
+          </form>
         </div>
 
         {/* Desktop Table */}
@@ -219,8 +213,8 @@ export default function OrderManagement() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-                {paginatedOrders.length > 0 ? (
-                  paginatedOrders.map((order) => (
+                {orders?.data?.length > 0 ? (
+                  orders.data.map((order) => (
                     <tr
                       key={order.id}
                       className="hover:bg-gray-50 dark:hover:bg-gray-700/50"
@@ -351,8 +345,8 @@ export default function OrderManagement() {
 
         {/* Mobile Cards */}
         <div className="lg:hidden space-y-4">
-          {paginatedOrders.length > 0 ? (
-            paginatedOrders.map((order) => (
+          {orders?.data?.length > 0 ? (
+            orders.data.map((order) => (
               <div
                 key={order.id}
                 className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700"
@@ -509,7 +503,7 @@ export default function OrderManagement() {
       </div>
 
       {/* Pagination */}
-      {filteredOrders.length > 0 && (
+      {orders && orders.last_page > 1 && (
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             {/* Items per page selector */}
@@ -532,14 +526,14 @@ export default function OrderManagement() {
                 <option value={100}>100</option>
               </select>
               <span className="text-sm text-gray-600 dark:text-gray-400">
-                of {filteredOrders.length} orders
+                of {orders.total} orders
               </span>
             </div>
 
             {/* Page info and navigation */}
             <div className="flex items-center gap-2">
               <span className="text-sm text-gray-600 dark:text-gray-400 mr-2">
-                Page {currentPage} of {totalPages}
+                Page {currentPage} of {orders.last_page}
               </span>
 
               {/* Previous button */}
@@ -581,7 +575,7 @@ export default function OrderManagement() {
               {/* Next button */}
               <button
                 onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage === totalPages}
+                disabled={currentPage === orders?.last_page}
                 className="p-2 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 title="Next page"
               >

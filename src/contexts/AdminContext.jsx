@@ -70,14 +70,18 @@ export const AdminProvider = ({ children }) => {
 
   // Fetch all users
   const fetchUsers = useCallback(
-    async (page = 1) => {
+    async (page = 1, search = "") => {
       try {
         setLoading(true);
         setError(null);
 
-        console.log("AdminContext: Fetching users...");
+        console.log("AdminContext: Fetching users...", { page, search });
 
-        const endpoint = `/admin/users?page=${page}`;
+        let endpoint = `/admin/users?page=${page}`;
+        if (search) {
+          endpoint += `&search=${encodeURIComponent(search)}`;
+        }
+        
         const response = await apiClient.get(endpoint);
         console.log("AdminContext: Users response:", response);
 
@@ -191,14 +195,19 @@ export const AdminProvider = ({ children }) => {
   );
 
   // Fetch all orders
-  const fetchOrders = useCallback(async () => {
+  const fetchOrders = useCallback(async (page = 1, search = "") => {
     try {
       setLoading(true);
       setError(null);
 
-      console.log("AdminContext: Fetching orders...");
+      console.log("AdminContext: Fetching orders...", { page, search });
 
-      const response = await apiClient.get("/admin/numbers");
+      let endpoint = `/admin/numbers?page=${page}`;
+      if (search) {
+        endpoint += `&search=${encodeURIComponent(search)}`;
+      }
+
+      const response = await apiClient.get(endpoint);
       console.log("AdminContext: Orders response:", response);
 
       setOrders(response);
@@ -792,14 +801,18 @@ export const AdminProvider = ({ children }) => {
 
   // Fetch all transactions
   const fetchTransactions = useCallback(
-    async (dateRange = null, page = 1, perPage = 20) => {
+    async (dateRange = null, page = 1, perPage = 20, search = "") => {
       try {
         setLoading(true);
         setError(null);
 
-        console.log("AdminContext: Fetching transactions...");
+        console.log("AdminContext: Fetching transactions...", { page, search });
 
         let endpoint = `/admin/transactions?page=${page}&per_page=${perPage}`;
+
+        if (search) {
+          endpoint += `&search=${encodeURIComponent(search)}`;
+        }
 
         if (dateRange?.from && dateRange?.to) {
           const fromDate = `${dateRange.from}T00:00:00.000000Z`;

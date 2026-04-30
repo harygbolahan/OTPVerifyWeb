@@ -43,8 +43,14 @@ export default function UserManagement() {
   });
 
   useEffect(() => {
-    fetchUsers(currentPage);
+    fetchUsers(currentPage, searchQuery);
   }, [fetchUsers, currentPage]);
+
+  const handleSearch = (e) => {
+    e?.preventDefault();
+    setCurrentPage(1);
+    fetchUsers(1, searchQuery);
+  };
 
   // Reset to page 1 when filters change
   useEffect(() => {
@@ -90,6 +96,7 @@ export default function UserManagement() {
 
   const handlePageChange = (page) => {
     setCurrentPage(page);
+    fetchUsers(page, searchQuery);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -130,14 +137,8 @@ export default function UserManagement() {
 
   const filteredUsers =
     users?.data?.filter((user) => {
-      const matchesSearch =
-        user.full_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        user.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        user.phone_number?.includes(searchQuery);
-
       const matchesRole = roleFilter === "all" || user.role === roleFilter;
-
-      return matchesSearch && matchesRole;
+      return matchesRole;
     }) || [];
 
   const getStatusColor = (status) => {
@@ -209,16 +210,24 @@ export default function UserManagement() {
 
         {/* Search */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
-          <div className="flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search by name, email, or phone..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 bg-gray-50 dark:bg-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-purple focus:outline-none"
-              />
+          <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1 flex gap-2">
+              <div className="relative flex-1">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder="Search by name, email, or phone..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-12 pr-4 py-3 bg-gray-50 dark:bg-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-purple focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                className="px-6 py-3 bg-primary-purple text-white rounded-xl font-semibold hover:bg-[#7030E0] transition-colors whitespace-nowrap"
+              >
+                Search
+              </button>
             </div>
             <select
               value={roleFilter}
@@ -233,7 +242,7 @@ export default function UserManagement() {
                 </option>
               ))}
             </select>
-          </div>
+          </form>
         </div>
 
         {/* Desktop Table */}
@@ -592,6 +601,8 @@ export default function UserManagement() {
                   >
                     <option value="user">User</option>
                     <option value="admin">Admin</option>
+                    <option value="assist">Assistant Admin</option>
+                    <option value="reseller">Reseller</option>
                     <option value="api">API</option>
                
                   </select>

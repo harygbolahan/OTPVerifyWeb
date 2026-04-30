@@ -7,8 +7,8 @@ import axios from 'axios';
 
 // Dynamically use the current domain as the API base URL
 // This allows the app to work on any domain without rebuilding
-const API_BASE_URL = window.location.origin;
-// export const API_BASE_URL = "https://kongsms.com"
+// const API_BASE_URL = window.location.origin;
+export const API_BASE_URL = "https://otpverify.com.ng"
 export const STORAGE_URL = `${API_BASE_URL}/storage/app/public`;
 export const AUTH_EXPIRED_EVENT = 'auth-expired';
 
