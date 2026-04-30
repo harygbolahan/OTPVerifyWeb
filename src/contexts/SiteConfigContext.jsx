@@ -103,7 +103,7 @@ export const SiteConfigProvider = ({ children }) => {
     if (config.siteLogo.startsWith("http")) return config.siteLogo;
     // Otherwise, construct the full URL with the correct path structure
 
-    const baseUrl = "https://kongsms.com";
+    const baseUrl = "https://otpverify.com.ng";
 
     // const baseUrl = window.location.origin;
     return `${baseUrl}/storage/app/public/${config.siteLogo}`;
