@@ -801,7 +801,7 @@ export const AdminProvider = ({ children }) => {
 
   // Fetch all transactions
   const fetchTransactions = useCallback(
-    async (dateRange = null, page = 1, perPage = 20, search = "") => {
+    async (dateRange = null, page = 1, perPage = 200, search = "") => {
       try {
         setLoading(true);
         setError(null);

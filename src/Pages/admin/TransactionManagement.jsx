@@ -249,11 +249,11 @@ export default function TransactionManagement() {
                           {txn.type}
                         </p>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-6 py-4 max-w-md">
                         <p className="text-sm text-gray-900 dark:text-white font-medium capitalize">
                           {txn.service?.replace(/_/g, " ")}
                         </p>
-                        <p className="text-[11px] text-gray-500 truncate max-w-[200px]">
+                        <p className="text-[11px] text-gray-500 whitespace-pre-wrap mt-1">
                           {txn.description}
                         </p>
                       </td>

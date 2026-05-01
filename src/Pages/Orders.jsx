@@ -335,9 +335,17 @@ export default function Orders() {
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                          {order.number || "Waiting for number..."}
-                        </p>
+                        <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                          <p className="truncate">
+                            {order.number || "Waiting for number..."}
+                          </p>
+                          {order.created_at && (
+                            <>
+                              <span>•</span>
+                              <p>{new Date(order.created_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</p>
+                            </>
+                          )}
+                        </div>
                       </div>
                     </div>
 
@@ -386,6 +394,12 @@ export default function Orders() {
                   <p className="text-sm opacity-90">
                     {selectedOrder.server_service}
                   </p>
+                  {selectedOrder.created_at && (
+                    <p className="text-xs opacity-80 mt-0.5 flex items-center gap-1">
+                      <Clock className="w-3 h-3" />
+                      {new Date(selectedOrder.created_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+                    </p>
+                  )}
                 </div>
                 <StatusBadge status={selectedOrder.status} />
               </div>
@@ -505,6 +519,25 @@ export default function Orders() {
                   {selectedOrder.order_type}
                 </span>
               </div>
+
+              {selectedOrder.created_at && (
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-gray-600 dark:text-gray-400 flex items-center gap-2">
+                    <Clock className="w-4 h-4" />
+                    Order Time
+                  </span>
+                  <span className="font-semibold text-gray-900 dark:text-white">
+                    {new Date(selectedOrder.created_at).toLocaleString('en-US', {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                      hour: 'numeric',
+                      minute: '2-digit',
+                      second: '2-digit'
+                    })}
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Action Buttons */}

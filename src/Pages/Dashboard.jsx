@@ -67,14 +67,14 @@ export default function Dashboard() {
       return iconMap[serviceName] || Globe;
     };
 
-    const getTimeAgo = (orderId) => {
-      // Simple time estimation based on order position
-      const index = orders.findIndex((o) => o.number_order_id === orderId);
-      if (index === 0) return "Just now";
-      if (index === 1) return "5 mins ago";
-      if (index === 2) return "15 mins ago";
-      if (index === 3) return "1 hour ago";
-      return "2 hours ago";
+    const formatTime = (createdAt) => {
+      if (!createdAt) return "Waiting...";
+      return new Date(createdAt).toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+      });
     };
 
     return orders.slice(0, 3).map((order) => ({
@@ -86,7 +86,7 @@ export default function Dashboard() {
           : order.status === "pending_sms"
             ? "active"
             : "cancelled",
-      time: getTimeAgo(order.number_order_id),
+      time: formatTime(order.created_at),
       icon: getServiceIcon(order.service_name),
       orderId: order.number_order_id,
     }));

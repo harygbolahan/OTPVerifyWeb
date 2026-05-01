@@ -742,6 +742,16 @@ export default function OrderManagement() {
                       {selectedOrder.status}
                     </span>
                   </div>
+                  {selectedOrder.created_at && (
+                    <div>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                        Order Time
+                      </p>
+                      <p className="font-semibold text-sm text-gray-900 dark:text-white">
+                        {formatDate(selectedOrder.created_at, true)}
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
 

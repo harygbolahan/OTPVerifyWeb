@@ -42,20 +42,20 @@ export default function UserManagement() {
     status: "active",
   });
 
+  // Fetch users when page changes
   useEffect(() => {
     fetchUsers(currentPage, searchQuery);
-  }, [fetchUsers, currentPage]);
+  }, [currentPage]);
 
   const handleSearch = (e) => {
     e?.preventDefault();
-    setCurrentPage(1);
-    fetchUsers(1, searchQuery);
+    setRoleFilter("all");
+    if (currentPage === 1) {
+      fetchUsers(1, searchQuery);
+    } else {
+      setCurrentPage(1);
+    }
   };
-
-  // Reset to page 1 when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchQuery, roleFilter]);
 
   const handleViewDetails = (user) => {
     navigate(`/controller/users/${user.id}`);
@@ -130,16 +130,7 @@ export default function UserManagement() {
     return pages;
   };
 
-  // Extract unique roles from users data
-  const availableRoles = users?.data
-    ? [...new Set(users.data.map((user) => user.role).filter(Boolean))].sort()
-    : [];
-
-  const filteredUsers =
-    users?.data?.filter((user) => {
-      const matchesRole = roleFilter === "all" || user.role === roleFilter;
-      return matchesRole;
-    }) || [];
+  const filteredUsers = users?.data || [];
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -231,16 +222,25 @@ export default function UserManagement() {
             </div>
             <select
               value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value)}
+              onChange={(e) => {
+                const value = e.target.value;
+                setRoleFilter(value);
+                const searchVal = value === "all" ? "" : value;
+                setSearchQuery(searchVal);
+                if (currentPage === 1) {
+                  fetchUsers(1, searchVal);
+                } else {
+                  setCurrentPage(1);
+                }
+              }}
               className="px-4 py-3 bg-gray-50 dark:bg-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-purple focus:outline-none border-0"
             >
               <option value="all">All Roles</option>
-              {availableRoles.map((role) => (
-                <option key={role} value={role}>
-                  {role.charAt(0).toUpperCase() +
-                    role.slice(1).replace(/_/g, " ")}
-                </option>
-              ))}
+              <option value="user">User</option>
+              <option value="admin">Admin</option>
+              <option value="assist">Assistant Admin</option>
+              <option value="reseller">Reseller</option>
+              <option value="api">API</option>
             </select>
           </form>
         </div>
@@ -472,7 +472,7 @@ export default function UserManagement() {
         </div>
 
         {/* Pagination */}
-        {users && users.last_page > 1 && (
+        {users && users.total > 0 && (
           <div className="flex items-center justify-between bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 w-full">
               {/* Page info */}
