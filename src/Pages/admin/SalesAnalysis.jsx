@@ -536,7 +536,7 @@ const SalesAnalysis = () => {
                           User
                         </span>
                         <span className="text-sm font-medium text-gray-900 dark:text-white truncate ml-2">
-                          {item.user || "N/A"}
+                          {item.user?.full_name || "N/A"}
                         </span>
                       </div>
                     </div>
@@ -570,7 +570,7 @@ const SalesAnalysis = () => {
                               {formatDate(item.date)}
                             </p>
                             <p className="text-[11px] text-gray-500 truncate max-w-[150px]">
-                              {item.user || "N/A"}
+                              {item.user?.full_name || "N/A"}
                             </p>
                           </td>
                           <td className="py-3 px-4 text-right">
