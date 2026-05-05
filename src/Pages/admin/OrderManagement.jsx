@@ -59,6 +59,7 @@ export default function OrderManagement() {
     const result = await cancelOrder(
       selectedOrder.id,
       selectedOrder.number_order_id,
+      selectedOrder.server_id,
     );
     if (result.success) {
       showSuccess(result.message);

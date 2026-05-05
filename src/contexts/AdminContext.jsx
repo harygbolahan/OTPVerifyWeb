@@ -283,15 +283,15 @@ export const AdminProvider = ({ children }) => {
 
   // Cancel order
   const cancelOrder = useCallback(
-    async (orderId, numberOrderId) => {
+    async (orderId, numberOrderId, serverId) => {
       try {
         setLoading(true);
         setError(null);
 
-        console.log("AdminContext: Cancelling order:", orderId, numberOrderId);
+        console.log("AdminContext: Cancelling order:", orderId, numberOrderId, serverId);
 
         const response = await apiClient.post(
-          `/admin/numbers/cancel/${orderId}`,
+          `/admin/numbers/cancel/${serverId}`,
           {
             number_order_id: numberOrderId,
           },
