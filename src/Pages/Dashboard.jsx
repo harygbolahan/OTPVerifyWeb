@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   Activity,
   Globe,
+  Bell,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import AppHeader from "../components/ui/AppHeader";
@@ -31,7 +32,16 @@ export default function Dashboard() {
   const toast = useToast();
   const { orders, fetchOrders } = useOrders();
   const [showNotificationModal, setShowNotificationModal] = useState(false);
-  const [activeNotification, setActiveNotification] = useState(null);
+  const [currentNotificationIndex, setCurrentNotificationIndex] = useState(0);
+
+  // Sort notifications newest first
+  const sortedNotifications = useMemo(() => {
+    return [...(notifications || [])].sort(
+      (a, b) => new Date(b.created_at) - new Date(a.created_at),
+    );
+  }, [notifications]);
+
+  const activeNotification = sortedNotifications[currentNotificationIndex];
 
   // Check if user is admin - use auth user which has role from login
   const isAdmin = user?.role === "admin" || user?.role === "super_admin" || user?.role === "assist";
@@ -114,44 +124,13 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
-    const loadNotifications = async () => {
-      const res = await fetchNotifications();
-      if (res?.success) {
-        const dismissedIds = JSON.parse(
-          localStorage.getItem("dismissed_notifications") || "[]",
-        );
-        const next = (res.data || []).find((n) => !dismissedIds.includes(n.id));
-        if (next) {
-          setActiveNotification(next);
-          setShowNotificationModal(true);
-        }
-      }
-    };
-    loadNotifications();
-  }, []);
-
-  const undismissedCount = (() => {
-    const dismissedIds = JSON.parse(
-      localStorage.getItem("dismissed_notifications") || "[]",
-    );
-    return (notifications || []).filter((n) => !dismissedIds.includes(n.id))
-      .length;
-  })();
-
-  const dismissNotification = (id) => {
-    const dismissedIds = JSON.parse(
-      localStorage.getItem("dismissed_notifications") || "[]",
-    );
-    if (!dismissedIds.includes(id)) {
-      dismissedIds.push(id);
-      localStorage.setItem(
-        "dismissed_notifications",
-        JSON.stringify(dismissedIds),
-      );
+    if (sortedNotifications?.length > 0) {
+      setCurrentNotificationIndex(0);
+      setShowNotificationModal(true);
     }
-    setShowNotificationModal(false);
-    setActiveNotification(null);
-  };
+  }, [sortedNotifications]);
+
+  const undismissedCount = notifications?.length || 0;
 
   const openNotificationLink = (url) => {
     if (!url) return;
@@ -346,7 +325,7 @@ export default function Dashboard() {
                 animate={{ opacity: 0.5 }}
                 exit={{ opacity: 0 }}
                 className="fixed inset-0 bg-black z-40"
-                onClick={() => dismissNotification(activeNotification.id)}
+                onClick={() => setShowNotificationModal(false)}
               />
               <motion.div
                 initial={{ scale: 0.95, opacity: 0, y: 20 }}
@@ -354,19 +333,27 @@ export default function Dashboard() {
                 exit={{ scale: 0.95, opacity: 0, y: 20 }}
                 className="fixed inset-0 z-50 flex items-center justify-center p-4"
               >
-                <div className="w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
-                  <div className="px-6 py-5 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-primary-purple/10 flex items-center justify-center">
-                        <span className="text-primary-purple font-bold">ℹ</span>
+                <div className="w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 overflow-hidden flex flex-col">
+                  <div className="px-6 py-5 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between shrink-0">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="w-10 h-10 rounded-full bg-primary-purple/10 flex items-center justify-center shrink-0">
+                        <Bell className="w-5 h-5 text-primary-purple" />
                       </div>
-                      <h3 className="text-lg font-bold text-gray-900 dark:text-white truncate">
-                        {activeNotification.title || "Notification"}
-                      </h3>
+                      <div className="min-w-0">
+                        <h3 className="text-lg font-bold text-gray-900 dark:text-white truncate">
+                          Notification
+                        </h3>
+                        {sortedNotifications.length > 1 && (
+                          <p className="text-xs text-gray-500">
+                            {currentNotificationIndex + 1} of{" "}
+                            {sortedNotifications.length}
+                          </p>
+                        )}
+                      </div>
                     </div>
                     <button
-                      onClick={() => dismissNotification(activeNotification.id)}
-                      className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-colors"
+                      onClick={() => setShowNotificationModal(false)}
+                      className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-colors shrink-0"
                       aria-label="Close"
                     >
                       <span className="text-gray-500 text-xl leading-none">
@@ -374,8 +361,11 @@ export default function Dashboard() {
                       </span>
                     </button>
                   </div>
-                  <div className="px-6 py-5 space-y-4">
-                    <p className="text-gray-700 dark:text-gray-300">
+                  <div className="px-6 py-6 space-y-4 flex-1">
+                    <h4 className="text-xl font-bold text-gray-900 dark:text-white">
+                      {activeNotification.title || "Untitled"}
+                    </h4>
+                    <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
                       {activeNotification.content}
                     </p>
                     {activeNotification.created_at && (
@@ -386,24 +376,52 @@ export default function Dashboard() {
                       </p>
                     )}
                   </div>
-                  <div className="px-6 py-4 border-t border-gray-100 dark:border-gray-700 flex items-center justify-end gap-3">
-                    <button
-                      onClick={() => dismissNotification(activeNotification.id)}
-                      className="px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                    >
-                      Dismiss
-                    </button>
-                    {activeNotification.button_name &&
-                      activeNotification.button_url && (
+                  <div className="px-6 py-4 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between gap-3 shrink-0">
+                    <div className="flex items-center gap-2">
+                      {currentNotificationIndex > 0 && (
                         <button
                           onClick={() =>
-                            openNotificationLink(activeNotification.button_url)
+                            setCurrentNotificationIndex((prev) => prev - 1)
                           }
-                          className="px-4 py-2 rounded-xl bg-primary-purple text-white hover:opacity-90 transition-opacity"
+                          className="px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                         >
-                          {activeNotification.button_name}
+                          Previous
                         </button>
                       )}
+                      {currentNotificationIndex <
+                        sortedNotifications.length - 1 && (
+                        <button
+                          onClick={() =>
+                            setCurrentNotificationIndex((prev) => prev + 1)
+                          }
+                          className="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-sm font-medium text-gray-900 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                        >
+                          Next
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {activeNotification.button_name &&
+                        activeNotification.button_url && (
+                          <button
+                            onClick={() =>
+                              openNotificationLink(
+                                activeNotification.button_url,
+                              )
+                            }
+                            className="px-4 py-2 rounded-xl bg-primary-purple text-white hover:opacity-90 transition-opacity text-sm font-bold"
+                          >
+                            {activeNotification.button_name}
+                          </button>
+                        )}
+                      <button
+                        onClick={() => setShowNotificationModal(false)}
+                        className="px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-700 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                      >
+                        Close
+                      </button>
+                    </div>
                   </div>
                 </div>
               </motion.div>
