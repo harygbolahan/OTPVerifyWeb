@@ -118,6 +118,7 @@ export default function Dashboard() {
         toast.error(result.error || "Failed to load profile");
       }
       await fetchOrders();
+      await fetchNotifications();
     };
 
     loadData();
