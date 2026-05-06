@@ -113,12 +113,12 @@ export default function Dashboard() {
   useEffect(() => {
     // Fetch user profile and orders on mount
     const loadData = async () => {
+      await fetchNotifications();
       const result = await fetchProfile();
       if (!result.success) {
         toast.error(result.error || "Failed to load profile");
       }
       await fetchOrders();
-      await fetchNotifications();
     };
 
     loadData();
