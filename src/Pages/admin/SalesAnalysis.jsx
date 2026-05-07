@@ -133,7 +133,7 @@ const SalesAnalysis = () => {
                   <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
                     Total Revenue
                   </p>
-                  <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white mt-1 break-words">
+                  <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white mt-1 wrap-break-word">
                     {formatCurrency(analysisData.total_cost)}
                   </p>
                 </div>
@@ -161,7 +161,7 @@ const SalesAnalysis = () => {
                   <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
                     Total Profit
                   </p>
-                  <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white mt-1 break-words">
+                  <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white mt-1 wrap-break-word">
                     {formatCurrency(analysisData.total_profit)}
                   </p>
                 </div>
@@ -254,7 +254,7 @@ const SalesAnalysis = () => {
                   <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
                     Total Users Balance
                   </p>
-                  <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white mt-1 break-words">
+                  <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white mt-1 wrap-break-word">
                     {formatCurrency(analysisData.total_users_balance)}
                   </p>
                 </div>

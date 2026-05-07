@@ -15,6 +15,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Calendar,
+  EyeOff,
 } from "lucide-react";
 import { formatNaira, formatDate } from "../../lib/utils";
 import { useAdmin } from "../../contexts/AdminContext";
@@ -31,6 +32,7 @@ export default function UserManagement() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [roleFilter, setRoleFilter] = useState("all");
+  const [showPassword, setShowPassword] = useState(false);
 
   const [editFormData, setEditFormData] = useState({
     full_name: "",
@@ -40,6 +42,7 @@ export default function UserManagement() {
     occupation: "",
     role: "user",
     status: "active",
+    password: "",
   });
 
   // Fetch users when page changes
@@ -71,13 +74,19 @@ export default function UserManagement() {
       occupation: user.occupation || "",
       role: user.role || "user",
       status: user.status || "active",
+      password: "",
     });
+    setShowPassword(false);
     setShowEditModal(true);
   };
 
   const handleUpdateUser = async (e) => {
     e.preventDefault();
-    const result = await updateUser(selectedUser.id, editFormData);
+    const payload = { ...editFormData };
+    if (!payload.password) {
+      delete payload.password;
+    }
+    const result = await updateUser(selectedUser.id, payload);
     if (result.success) {
       showSuccess(result.message || "User updated successfully");
       setShowEditModal(false);
@@ -546,7 +555,10 @@ export default function UserManagement() {
                 Edit User
               </h2>
               <button
-                onClick={() => setShowEditModal(false)}
+                onClick={() => {
+                  setShowEditModal(false);
+                  setShowPassword(false);
+                }}
                 className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
               >
                 <X className="w-5 h-5" />
@@ -585,6 +597,36 @@ export default function UserManagement() {
                   }
                   className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-purple focus:outline-none"
                 />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Password (Leave blank to keep current)
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={editFormData.password}
+                    onChange={(e) =>
+                      setEditFormData({
+                        ...editFormData,
+                        password: e.target.value,
+                      })
+                    }
+                    placeholder="Enter new password"
+                    className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-purple focus:outline-none pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-5 h-5" />
+                    ) : (
+                      <Eye className="w-5 h-5" />
+                    )}
+                  </button>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
