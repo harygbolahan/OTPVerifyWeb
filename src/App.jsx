@@ -27,6 +27,7 @@ import Referral from "./Pages/Referral";
 import ApiDocumentation from "./Pages/ApiDocumentation";
 import Notifications from "./Pages/Notifications";
 import Tutorial from "./Pages/Tutorial";
+import Support from "./Pages/Support";
 import NotFound from "./Pages/NotFound";
 import PrivacyPolicy from "./Pages/PrivacyPolicy";
 import TermsOfService from "./Pages/TermsOfService";
@@ -116,6 +117,7 @@ function App() {
                                 />
                                 <Route path="/orders" element={<Orders />} />
                                 <Route path="/wallet" element={<Wallet />} />
+                                <Route path="/support" element={<Support />} />
                                 <Route path="/profile" element={<Profile />} />
                                 <Route path="/referral" element={<Referral />} />
                                 <Route path="/tutorial" element={<Tutorial />} />

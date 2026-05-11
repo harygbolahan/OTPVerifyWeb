@@ -1,4 +1,4 @@
-import { Home, Phone, ShoppingBag, Wallet, User, Leaf, Airplay } from "lucide-react";
+import { Home, Phone, ShoppingBag, User, Leaf, Airplay, Headphones } from "lucide-react";
 import { motion } from "framer-motion";
 import { useNavigate, useLocation } from "react-router-dom";
 
@@ -8,7 +8,7 @@ const navItems = [
   // { icon: ShoppingBag, label: "Orders", path: "/orders" },
     { icon: Airplay, label: "Tutorial", path: "/tutorial" },
   { icon: ShoppingBag, label: "Referrals", path: "/referral" },
-  { icon: Wallet, label: "Wallet", path: "/wallet" },
+  { icon: Headphones, label: "Support", path: "/support" },
   { icon: User, label: "Profile", path: "/profile" },
 ];
 
