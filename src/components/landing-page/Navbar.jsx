@@ -31,7 +31,7 @@ export const Logo = () => {
           className="text-2xl font-bold font-heading tracking-tight"
           style={{ color: colors.primary }}
         >
-          {config.siteName || "PromaSMS"}
+          {config.siteName || "OTPVerify"}
         </span>
       )}
     </motion.a>

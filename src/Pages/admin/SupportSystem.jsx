@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import { useAdminLiveChat } from "../../contexts/AdminLiveChatContext";
 import { useAuth } from "../../contexts/AuthContext";
-import { useAdmin } from "../../contexts/AdminContext";
 import { useToast } from "../../contexts/ToastContext";
 import { STORAGE_URL } from "../../lib/api";
 
@@ -60,9 +59,7 @@ export default function SupportSystem() {
     fetchMessages,
     setIsPollingActive
   } = useAdminLiveChat();
-  const { fetchUserById } = useAdmin();
 
-  const [userData, setUserData] = useState({});
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("all"); // all, open, closed
   const [replyText, setReplyText] = useState("");
@@ -71,6 +68,7 @@ export default function SupportSystem() {
   const [imagePreview, setImagePreview] = useState(null);
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
+  const currentConversation = conversations.find(c => c.id === activeConversation?.id) || activeConversation;
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -86,29 +84,7 @@ export default function SupportSystem() {
     return () => setIsPollingActive(false);
   }, [setIsPollingActive]);
 
-  // Fetch user names for conversations
-  useEffect(() => {
-    const fetchUserNames = async () => {
-      const missingIds = [...new Set(conversations.map(c => c.user_id))]
-        .filter(id => id && !userData[id]);
-      
-      if (missingIds.length === 0) return;
 
-      for (const id of missingIds) {
-        const result = await fetchUserById(id);
-        if (result.success) {
-          setUserData(prev => ({
-            ...prev,
-            [id]: result.data
-          }));
-        }
-      }
-    };
-
-    if (conversations.length > 0) {
-      fetchUserNames();
-    }
-  }, [conversations, fetchUserById, userData]);
 
   const handleConversationSelect = (conv) => {
     setActiveConversation(conv);
@@ -152,10 +128,10 @@ export default function SupportSystem() {
   };
 
   const filteredConversations = conversations.filter((conv) => {
-    const userName = userData[conv.user_id]?.full_name || "";
+    const userName = conv.user?.full_name || "";
     const matchesSearch = 
-      conv.subject?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      conv.user_id?.toString().includes(searchTerm) ||
+      (conv.subject?.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
+      (conv.user_id?.toString() || "").includes(searchTerm) ||
       userName.toLowerCase().includes(searchTerm.toLowerCase());
     
     const matchesTab = 
@@ -248,7 +224,7 @@ export default function SupportSystem() {
                     <div className="flex-1 min-w-0">
                       <div className="flex justify-between items-start mb-1">
                         <span className="text-sm font-bold text-gray-900 dark:text-white truncate">
-                          {userData[conv.user_id]?.full_name || `User #${conv.user_id}`}
+                          {conv.user?.full_name || `User #${conv.user_id}`}
                         </span>
                         <span className="text-[10px] text-gray-500">
                           {formatDate(conv.last_message_at || conv.created_at)}
@@ -263,9 +239,9 @@ export default function SupportSystem() {
                         }`}>
                           {conv.status}
                         </span>
-                        {conv.unread_count > 0 && (
+                        {Number(conv.unread_count || conv.unread || conv.unread_messages_count || 0) > 0 && (
                           <span className="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">
-                            {conv.unread_count}
+                            {Number(conv.unread_count || conv.unread || conv.unread_messages_count || 0)}
                           </span>
                         )}
                       </div>
@@ -279,7 +255,7 @@ export default function SupportSystem() {
 
         {/* Chat Window */}
         <div className={`fixed inset-0 z-50 md:z-auto md:static md:flex-1 bg-white dark:bg-gray-800 flex flex-col transition-transform duration-300 ${!activeConversation ? 'translate-x-full md:translate-x-0' : 'translate-x-0'}`}>
-          {activeConversation ? (
+          {currentConversation ? (
             <>
               {/* Chat Header */}
               <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
@@ -294,10 +270,17 @@ export default function SupportSystem() {
                     <User className="w-5 h-5 text-primary-purple" />
                    </div>
                   <div>
-                    <h3 className="font-bold text-gray-900 dark:text-white">
-                      {userData[activeConversation.user_id]?.full_name || `User #${activeConversation.user_id}`}
-                    </h3>
-                    <p className="text-xs text-gray-500">{activeConversation.subject}</p>
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-bold text-gray-900 dark:text-white">
+                        {currentConversation.user?.full_name || `User #${currentConversation.user_id}`}
+                      </h3>
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold uppercase ${
+                        currentConversation.status === "open" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"
+                      }`}>
+                        {currentConversation.status}
+                      </span>
+                    </div>
+                    <p className="text-xs text-gray-500">{currentConversation.subject}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -329,9 +312,10 @@ export default function SupportSystem() {
                             alt="attachment" 
                             className="max-w-full rounded-lg mb-2 cursor-pointer hover:opacity-90"
                             onClick={() => window.open(`${STORAGE_URL}/${msg.image}`, '_blank')}
+                            onLoad={scrollToBottom}
                           />
                         )}
-                        {msg.message && <p className="text-sm break-words">{renderMessageContent(msg.message)}</p>}
+                        {msg.message && <p className="text-sm wrap-break-word">{renderMessageContent(msg.message)}</p>}
                         <div
                           className={`text-[10px] mt-1 ${
                             isUser ? "text-gray-500" : "text-white/70"

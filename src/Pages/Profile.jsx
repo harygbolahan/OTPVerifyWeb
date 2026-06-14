@@ -442,7 +442,7 @@ export default function Profile() {
 
           <div className="space-y-3">
             <motion.a
-              href="mailto:support@promasms.com"
+              href="mailto:otpverify2026@gmail.com"
               whileTap={{ scale: 0.98 }}
               className="block bg-gray-50 dark:bg-gray-700 rounded-[16px] p-4"
             >
@@ -455,7 +455,7 @@ export default function Profile() {
                     Email Support
                   </h4>
                   <p className="text-sm text-gray-600 dark:text-gray-400">
-                    support@promasms.com
+                    otpverify2026@gmail.com
                   </p>
                 </div>
               </div>
@@ -787,7 +787,7 @@ export default function Profile() {
             </h3>
             <p className="text-sm leading-relaxed">
               For privacy concerns or to exercise your rights, contact us at
-              privacy@promasms.com or call +234 803 456 7890.
+              otpverify2026@gmail.com or call +234 803 456 7890.
             </p>
           </div>
 

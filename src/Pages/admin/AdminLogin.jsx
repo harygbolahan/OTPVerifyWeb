@@ -54,7 +54,7 @@ export default function AdminLogin() {
                   onChange={(e) =>
                     setFormData({ ...formData, email: e.target.value })
                   }
-                  placeholder="admin@promasms.com"
+                  placeholder="admin@otpverify.com.ng"
                   required
                   className="w-full pl-12 pr-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-purple text-gray-900 dark:text-white"
                 />

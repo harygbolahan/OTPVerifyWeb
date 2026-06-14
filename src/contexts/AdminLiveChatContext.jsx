@@ -90,6 +90,12 @@ export const AdminLiveChatProvider = ({ children }) => {
   const markAsRead = async (conversationId) => {
     try {
       await apiClient.post('/support/read', { conversation_id: conversationId });
+      // Optimistically clear unread counts in local state
+      setConversations(prev => prev.map(c => 
+        c.id === conversationId 
+          ? { ...c, unread_count: 0, unread: 0, unread_messages_count: 0 } 
+          : c
+      ));
     } catch (error) {
       console.error('Failed to mark messages as read:', error);
     }
@@ -97,30 +103,42 @@ export const AdminLiveChatProvider = ({ children }) => {
 
   // Polling logic
   useEffect(() => {
-    let convInterval;
-    let msgInterval;
+    let convTimer;
+    let msgTimer;
+    let isMounted = true;
+
+    const pollConversations = async () => {
+      if (!isMounted || !isAuthenticated || !isPollingActive) return;
+      await fetchAdminConversations();
+      if (isMounted && isAuthenticated && isPollingActive) {
+        convTimer = setTimeout(pollConversations, 5000);
+      }
+    };
+
+    const pollMessages = async () => {
+      if (!isMounted || !isAuthenticated || !isPollingActive || !activeConversation?.id) return;
+      await fetchMessages(activeConversation.id, true);
+      if (isMounted && isAuthenticated && isPollingActive && activeConversation?.id) {
+        msgTimer = setTimeout(pollMessages, 5000);
+      }
+    };
 
     if (isAuthenticated && isPollingActive) {
       // Fetch immediately on activation
       fetchAdminConversations();
       if (activeConversation?.id) fetchMessages(activeConversation.id, true);
 
-      // Poll conversations every 5 seconds
-      convInterval = setInterval(() => {
-        fetchAdminConversations();
-      }, 5000);
-
-      // Poll messages if a conversation is active
+      // Schedule subsequent polls
+      convTimer = setTimeout(pollConversations, 5000);
       if (activeConversation?.id) {
-        msgInterval = setInterval(() => {
-          fetchMessages(activeConversation.id, true);
-        }, 5000);
+        msgTimer = setTimeout(pollMessages, 5000);
       }
     }
 
     return () => {
-      if (convInterval) clearInterval(convInterval);
-      if (msgInterval) clearInterval(msgInterval);
+      isMounted = false;
+      if (convTimer) clearTimeout(convTimer);
+      if (msgTimer) clearTimeout(msgTimer);
     };
   }, [isAuthenticated, isPollingActive, activeConversation?.id, fetchAdminConversations, fetchMessages]);
 

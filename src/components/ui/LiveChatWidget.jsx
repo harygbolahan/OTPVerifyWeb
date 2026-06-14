@@ -205,8 +205,12 @@ function MessageScreen({ conversation, onBack }) {
     if (conversation?.id) fetchMessages(conversation.id);
   }, [conversation?.id]);
 
-  useEffect(() => {
+  const scrollToBottom = () => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
   }, [messages]);
 
   const handleImageSelect = (e) => {
@@ -243,9 +247,8 @@ function MessageScreen({ conversation, onBack }) {
     setInput('');
     removeImage();
 
-    const result = await sendMessage(textToSend, imageToSend);
+    await sendMessage(textToSend, imageToSend);
     setSending(false);
-    if (!result) toast.error('Failed to send message.');
   };
 
   return (
@@ -292,9 +295,10 @@ function MessageScreen({ conversation, onBack }) {
                       alt="attachment" 
                       className="max-w-full rounded-lg mb-2 cursor-pointer hover:opacity-90"
                       onClick={() => window.open(`${STORAGE_URL}/${msg.image}`, '_blank')}
+                      onLoad={scrollToBottom}
                     />
                   )}
-                  {msg.message && <p className="leading-relaxed break-words">{renderMessageContent(msg.message)}</p>}
+                  {msg.message && <p className="leading-relaxed wrap-break-word">{renderMessageContent(msg.message)}</p>}
                   <p className={`text-[10px] mt-1 text-right ${isUser ? 'text-white/70' : 'text-gray-500 dark:text-gray-400'}`}>
                     {formatDate(msg.created_at)}
                   </p>
@@ -384,25 +388,23 @@ export default function LiveChatWidget() {
     if (activeConversation) setScreen('messages');
   }, [activeConversation?.id]);
 
+  const closeTimeoutRef = useRef(null);
+
   // Reset to list when chat closes
   useEffect(() => {
     if (!isChatOpen) {
-      setTimeout(() => {
+      closeTimeoutRef.current = setTimeout(() => {
         setScreen('list');
         setActiveConversation(null);
       }, 300);
-    }
-  }, [isChatOpen]);
-
-  // Close on outside click
-  useEffect(() => {
-    const handler = (e) => {
-      if (panelRef.current && !panelRef.current.contains(e.target)) {
-        if (isChatOpen) toggleChat();
+    } else {
+      if (closeTimeoutRef.current) {
+        clearTimeout(closeTimeoutRef.current);
       }
+    }
+    return () => {
+      if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
     };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
   }, [isChatOpen]);
 
   const handleSelectConversation = (conv) => {
@@ -482,7 +484,7 @@ export default function LiveChatWidget() {
           )}
           {screen === 'messages' && activeConversation && (
             <MessageScreen
-              conversation={activeConversation}
+              conversation={conversations.find(c => c.id === activeConversation.id) || activeConversation}
               onBack={handleBackFromMessages}
             />
           )}

@@ -278,7 +278,7 @@ export default function Referral() {
     const shareData = {
       title: `Join ${config.siteName}`,
       text: `Use my referral code ${referralData.code} to get started with ${config.siteName} and earn rewards!`,
-      url: `https://promasms.com/signup?ref=${referralData.code}`,
+      url: `https://otpverify.com.ng/signup?ref=${referralData.code}`,
     };
 
     if (navigator.share) {

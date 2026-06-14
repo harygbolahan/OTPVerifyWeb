@@ -1,4 +1,4 @@
-// Promasms Design System
+// Otpverify Design System
 export const theme = {
   colors: {
     primary: '#8942FE',

@@ -104,9 +104,9 @@ export const AdminProvider = ({ children }) => {
 
   // Fetch single user by ID
   const fetchUserById = useCallback(
-    async (userId) => {
+    async (userId, silent = false) => {
       try {
-        setLoading(true);
+        if (!silent) setLoading(true);
         setError(null);
 
         console.log("AdminContext: Fetching user by ID:", userId);
@@ -125,7 +125,7 @@ export const AdminProvider = ({ children }) => {
         showError(errorMessage);
         return { success: false, error: errorMessage };
       } finally {
-        setLoading(false);
+        if (!silent) setLoading(false);
       }
     },
     [showError],

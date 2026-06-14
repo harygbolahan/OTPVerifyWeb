@@ -172,7 +172,7 @@ export default function AdminSettings() {
                         siteName: e.target.value,
                       })
                     }
-                    placeholder="PromaSMS"
+                    placeholder="OTPVerify"
                     className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-purple focus:outline-none"
                   />
                 </div>

@@ -61,7 +61,7 @@ export default function Support() {
       title: "Email Us",
       description: "Send us an email for detailed inquiries",
       icon: <Mail className="w-6 h-6" />,
-      action: () => window.open(`mailto:support@${config.siteName.toLowerCase()}.com`),
+      action: () => window.open(`mailto:otpverify2026@gmail.com`),
       color: "bg-orange-500",
       lightColor: "bg-orange-50 dark:bg-orange-900/20",
       textColor: "text-orange-600 dark:text-orange-400"

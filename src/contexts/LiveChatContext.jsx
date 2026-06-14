@@ -116,6 +116,12 @@ export const LiveChatProvider = ({ children }) => {
   const markAsRead = async (conversationId) => {
     try {
       await apiClient.post('/support/read', { conversation_id: conversationId });
+      // Optimistically clear unread counts in local state
+      setConversations(prev => prev.map(c => 
+        c.id === conversationId 
+          ? { ...c, unread_count: 0, unread: 0, unread_messages_count: 0 } 
+          : c
+      ));
     } catch (error) {
       console.error('Failed to mark messages as read:', error);
     }
@@ -123,26 +129,39 @@ export const LiveChatProvider = ({ children }) => {
 
   // Polling for conversation list and messages
   useEffect(() => {
-    let convInterval;
-    let msgInterval;
+    let convTimer;
+    let msgTimer;
+    let isMounted = true;
+
+    const pollConversations = async () => {
+      if (!isMounted || !isAuthenticated || !user?.id || !isChatOpen) return;
+      await fetchConversations();
+      if (isMounted && isAuthenticated && user?.id && isChatOpen) {
+        convTimer = setTimeout(pollConversations, 5000);
+      }
+    };
+
+    const pollMessages = async () => {
+      if (!isMounted || !isAuthenticated || !user?.id || !isChatOpen || !activeConversation?.id) return;
+      await fetchMessages(activeConversation.id, true);
+      if (isMounted && isAuthenticated && user?.id && isChatOpen && activeConversation?.id) {
+        msgTimer = setTimeout(pollMessages, 5000);
+      }
+    };
 
     if (isAuthenticated && user?.id && isChatOpen) {
-      // Poll conversation list every 5 seconds
-      convInterval = setInterval(() => {
-        fetchConversations();
-      }, 5000);
+      // Schedule first poll after 5 seconds
+      convTimer = setTimeout(pollConversations, 5000);
 
-      // Poll active conversation messages every 5 seconds if chat is open
       if (activeConversation?.id) {
-        msgInterval = setInterval(() => {
-          fetchMessages(activeConversation.id, true);
-        }, 5000);
+        msgTimer = setTimeout(pollMessages, 5000);
       }
     }
 
     return () => {
-      if (convInterval) clearInterval(convInterval);
-      if (msgInterval) clearInterval(msgInterval);
+      isMounted = false;
+      if (convTimer) clearTimeout(convTimer);
+      if (msgTimer) clearTimeout(msgTimer);
     };
   }, [isAuthenticated, user?.id, isChatOpen, activeConversation?.id, fetchConversations, fetchMessages]);
 
