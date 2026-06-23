@@ -21,19 +21,19 @@ export default function Support() {
   const navigate = useNavigate();
 
   const supportOptions = [
+    // {
+    //   title: "Live Chat",
+    //   description: "Chat with our support team in real-time",
+    //   icon: <MessageCircle className="w-6 h-6" />,
+    //   action: toggleChat,
+    //   color: "bg-blue-500",
+    //   lightColor: "bg-blue-50 dark:bg-blue-900/20",
+    //   textColor: "text-blue-600 dark:text-blue-400"
+    // },
     {
-      title: "Live Chat",
-      description: "Chat with our support team in real-time",
+      title: "Telegram DM",
+      description: "Get help via Telegram DM",
       icon: <MessageCircle className="w-6 h-6" />,
-      action: toggleChat,
-      color: "bg-blue-500",
-      lightColor: "bg-blue-50 dark:bg-blue-900/20",
-      textColor: "text-blue-600 dark:text-blue-400"
-    },
-    {
-      title: "WhatsApp Support",
-      description: "Get help via WhatsApp chat",
-      icon: <MessageSquare className="w-6 h-6" />,
       action: () => config.whatsapp && window.open(config.whatsapp, "_blank"),
       color: "bg-green-500",
       lightColor: "bg-green-50 dark:bg-green-900/20",
