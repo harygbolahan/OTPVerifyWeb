@@ -55,6 +55,7 @@ import {
   AdminNotifications,
   SalesAnalysis,
   TutorialManagement,
+  RegistrationAnalysis,
 } from "./Pages/admin";
 import AdminWallet from "./Pages/admin/AdminWallet";
 import UserDetails from "./Pages/admin/UserDetails";
@@ -194,6 +195,10 @@ function App() {
                                 <Route
                                   path="sales-analysis"
                                   element={<SalesAnalysis />}
+                                />
+                                <Route
+                                  path="registration-analysis"
+                                  element={<RegistrationAnalysis />}
                                 />
                                 <Route
                                   path="tutorials"

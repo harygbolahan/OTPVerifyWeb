@@ -1029,6 +1029,45 @@ export const AdminProvider = ({ children }) => {
     }
   }, [showError]);
 
+  // Fetch registration analysis (Nigeria time)
+  const fetchRegistrationAnalysis = useCallback(
+    async (month = null, year = null) => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        console.log("AdminContext: Fetching registration analysis...", { month, year });
+
+        let endpoint = "/admin/registration-analysis";
+        const params = new URLSearchParams();
+        if (month) params.append("month", month);
+        if (year) params.append("year", year);
+
+        const queryString = params.toString();
+        if (queryString) {
+          endpoint = `${endpoint}?${queryString}`;
+        }
+
+        const response = await apiClient.get(endpoint);
+        console.log("AdminContext: Registration analysis response:", response);
+
+        return response;
+      } catch (error) {
+        console.error("AdminContext: Registration analysis fetch error:", error);
+        const errorMessage =
+          error instanceof APIError
+            ? error.message
+            : "Failed to fetch registration analysis";
+        setError(errorMessage);
+        showError(errorMessage);
+        return { success: false, error: errorMessage };
+      } finally {
+        setLoading(false);
+      }
+    },
+    [showError],
+  );
+
   // Update admin permissions/role/status
   const updateAdminPermissions = useCallback(async (userId, data) => {
     try {
@@ -1078,6 +1117,7 @@ export const AdminProvider = ({ children }) => {
     syncServerServices,
     fetchTransactions,
     fetchSalesAnalysis,
+    fetchRegistrationAnalysis,
     fetchTutorials,
     createTutorial,
     deleteTutorial,

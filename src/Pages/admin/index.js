@@ -12,3 +12,4 @@ export { default as ContentManagement } from './ContentManagement';
 export { default as AdminNotifications } from './AdminNotifications';
 export { default as SalesAnalysis } from './SalesAnalysis';
 export { default as TutorialManagement } from './TutorialManagement';
+export { default as RegistrationAnalysis } from './RegistrationAnalysis';

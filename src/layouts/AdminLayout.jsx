@@ -38,27 +38,79 @@ export default function AdminLayout() {
         label: "Dashboard",
         permission: "admin/dashboard",
       },
-      { path: "/controller/users", icon: Users, label: "Users", permission: "admin/users" },
-      { path: "/controller/orders", icon: ShoppingBag, label: "Orders", permission: "admin/numbers" },
-      { path: "/controller/servers", icon: Server, label: "Servers", permission: "admin/servers" },
+      {
+        path: "/controller/users",
+        icon: Users,
+        label: "Users",
+        permission: "admin/users",
+      },
+      {
+        path: "/controller/registration-analysis",
+        icon: TrendingUp,
+        label: "New User Analysis",
+        permission: "admin/registration-analysis",
+      },
+      {
+        path: "/controller/orders",
+        icon: ShoppingBag,
+        label: "Orders",
+        permission: "admin/numbers",
+      },
+      {
+        path: "/controller/servers",
+        icon: Server,
+        label: "Servers",
+        permission: "admin/servers",
+      },
       {
         path: "/controller/transactions",
         icon: DollarSign,
         label: "Transactions",
         permission: "admin/transactions",
       },
-      { path: "/controller/wallet", icon: Wallet, label: "Wallet", permission: "admin/manual-credit" },
+      {
+        path: "/controller/wallet",
+        icon: Wallet,
+        label: "Wallet",
+        permission: "admin/manual-credit",
+      },
       {
         path: "/controller/sales-analysis",
         icon: BarChart3,
         label: "Sales Analysis",
         permission: "admin/analysis",
       },
-      { path: "/controller/notifications", icon: Bell, label: "Notifications", permission: "admin/notifications" },
-      { path: "/controller/tutorials", icon: FileText, label: "Tutorial", permission: "admin/tutorials" },
-      { path: "/controller/settings", icon: Settings, label: "Settings", permission: "admin/settings" },
-      { path: "/controller/support", icon: MessageCircle, label: "Support", permission: "admin/support" },
-      { path: "/controller/assists", icon: Users, label: "Admin Assists", permission: "super_admin" },
+      
+      {
+        path: "/controller/notifications",
+        icon: Bell,
+        label: "Notifications",
+        permission: "admin/notifications",
+      },
+      {
+        path: "/controller/tutorials",
+        icon: FileText,
+        label: "Tutorial",
+        permission: "admin/tutorials",
+      },
+      {
+        path: "/controller/settings",
+        icon: Settings,
+        label: "Settings",
+        permission: "admin/settings",
+      },
+      {
+        path: "/controller/support",
+        icon: MessageCircle,
+        label: "Support",
+        permission: "admin/support",
+      },
+      {
+        path: "/controller/assists",
+        icon: Users,
+        label: "Admin Assists",
+        permission: "super_admin",
+      },
     ];
   }, []);
 
@@ -73,7 +125,8 @@ export default function AdminLayout() {
     // Listen for 403 API responses
     const handleAccessDenied = () => setIsAccessDenied(true);
     window.addEventListener("api-access-denied", handleAccessDenied);
-    return () => window.removeEventListener("api-access-denied", handleAccessDenied);
+    return () =>
+      window.removeEventListener("api-access-denied", handleAccessDenied);
   }, []);
 
   const handleLogout = () => {
@@ -170,17 +223,29 @@ export default function AdminLayout() {
               <div className="relative bg-white dark:bg-gray-800 p-10 rounded-3xl max-w-lg w-full text-center shadow-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
                 {/* Decorative background blur */}
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-32 bg-red-500/10 blur-3xl rounded-full pointer-events-none"></div>
-                
+
                 <div className="relative z-10 w-24 h-24 mx-auto mb-8 bg-red-50 dark:bg-red-900/20 rounded-full flex items-center justify-center border-8 border-white dark:border-gray-800 shadow-sm">
                   <div className="w-16 h-16 bg-red-100 dark:bg-red-500/20 rounded-full flex items-center justify-center text-red-500">
-                    <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    <svg
+                      className="w-8 h-8"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                      />
                     </svg>
                   </div>
                 </div>
-                
-                <h2 className="relative z-10 text-4xl font-extrabold text-gray-900 dark:text-white mb-3 tracking-tight">Access Denied</h2>
-                
+
+                <h2 className="relative z-10 text-4xl font-extrabold text-gray-900 dark:text-white mb-3 tracking-tight">
+                  Access Denied
+                </h2>
+
                 <div className="relative z-10 bg-gray-50 dark:bg-gray-900/50 p-5 rounded-2xl font-mono text-sm mb-8 text-left border border-gray-200 dark:border-gray-700 text-red-600 dark:text-red-400 shadow-inner">
                   <div className="flex items-center gap-2 mb-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     <span className="w-2 h-2 rounded-full bg-red-500"></span>
@@ -192,20 +257,22 @@ export default function AdminLayout() {
   "message": "Insufficient permissions"
 }`}</pre>
                 </div>
-                
+
                 <p className="relative z-10 text-base text-gray-500 dark:text-gray-400 mb-8 leading-relaxed">
-                  You don't have the necessary clearance to view this content. If you believe this is a mistake, please reach out to your system administrator.
+                  You don't have the necessary clearance to view this content.
+                  If you believe this is a mistake, please reach out to your
+                  system administrator.
                 </p>
-                
+
                 <div className="relative z-10 flex gap-4 justify-center">
-                  <button 
-                    onClick={() => navigate('/controller/dashboard')}
+                  <button
+                    onClick={() => navigate("/controller/dashboard")}
                     className="px-6 py-3 bg-primary-purple hover:bg-primary-purple/90 text-white font-medium rounded-xl transition-all shadow-lg shadow-primary-purple/20 flex items-center gap-2"
                   >
                     <LayoutDashboard className="w-4 h-4" />
                     Dashboard
                   </button>
-                  <button 
+                  <button
                     onClick={() => navigate(-1)}
                     className="px-6 py-3 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-medium rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-all flex items-center gap-2"
                   >
