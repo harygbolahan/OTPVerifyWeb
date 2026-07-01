@@ -227,7 +227,8 @@ export default function BuyNumber() {
           const rateB = parseFloat(b.rate) || 0;
           return rateB - rateA;
         });
-        setProviders(sortedProviders);
+        // Only show the provider with the highest success rate
+        setProviders(sortedProviders.length > 0 ? [sortedProviders[0]] : []);
       }
       return;
     }
@@ -805,9 +806,9 @@ export default function BuyNumber() {
                   {providers.length !== 1 ? "s" : ""} available for{" "}
                   {selectedService?.name} in {selectedCountry?.name}
                 </p>
-                <p className=" text-xs  text-primary-purple dark:text-gray-400">
+                {/* <p className=" text-xs  text-primary-purple dark:text-gray-400">
                                 For fast OTP delivery, purchase using the provider with the Highest success rate
-                              </p>
+                              </p> */}
 
                 <div className="grid grid-cols-1 gap-3">
                   {providers.map((provider, index) => (
@@ -845,16 +846,16 @@ export default function BuyNumber() {
                             )}
                             {provider.rate !== undefined && (
                               <div className="flex items-center gap-1.5">
-                                <div className={`w-1.5 h-1.5 rounded-full ${
+                                {/* <div className={`w-1.5 h-1.5 rounded-full ${
                                   parseFloat(provider.rate) > 70 ? 'bg-green-500' : 
                                   parseFloat(provider.rate) > 40 ? 'bg-orange-500' : 'bg-red-500'
-                                }`} />
-                                <p className={`text-[11px] font-bold ${
+                                }`} /> */}
+                                {/* <p className={`text-[11px] font-bold ${
                                   parseFloat(provider.rate) > 70 ? 'text-green-600 dark:text-green-400' : 
                                   parseFloat(provider.rate) > 40 ? 'text-orange-600 dark:text-orange-400' : 'text-red-600 dark:text-red-400'
                                 }`}>
                                   {provider.rate}% Success
-                                </p>
+                                </p> */}
                               </div>
                             )}
                           </div>

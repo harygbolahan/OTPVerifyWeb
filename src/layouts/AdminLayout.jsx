@@ -45,6 +45,12 @@ export default function AdminLayout() {
         permission: "admin/users",
       },
       {
+        path: "/controller/sales-analysis",
+        icon: BarChart3,
+        label: "Sales Analysis",
+        permission: "admin/analysis",
+      },
+      {
         path: "/controller/registration-analysis",
         icon: TrendingUp,
         label: "New User Analysis",
@@ -73,14 +79,7 @@ export default function AdminLayout() {
         icon: Wallet,
         label: "Wallet",
         permission: "admin/manual-credit",
-      },
-      {
-        path: "/controller/sales-analysis",
-        icon: BarChart3,
-        label: "Sales Analysis",
-        permission: "admin/analysis",
-      },
-      
+      },      
       {
         path: "/controller/notifications",
         icon: Bell,
@@ -203,7 +202,7 @@ export default function AdminLayout() {
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 lg:ml-64">
+      <div className="flex-1 lg:ml-64 min-w-0">
         {/* Mobile Header */}
         <header className="lg:hidden sticky top-0 z-40 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3">
           <button

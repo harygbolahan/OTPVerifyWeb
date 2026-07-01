@@ -195,16 +195,19 @@ export const AdminProvider = ({ children }) => {
   );
 
   // Fetch all orders
-  const fetchOrders = useCallback(async (page = 1, search = "") => {
+  const fetchOrders = useCallback(async (page = 1, search = "", status = "") => {
     try {
       setLoading(true);
       setError(null);
 
-      console.log("AdminContext: Fetching orders...", { page, search });
+      console.log("AdminContext: Fetching orders...", { page, search, status });
 
       let endpoint = `/admin/numbers?page=${page}`;
       if (search) {
         endpoint += `&search=${encodeURIComponent(search)}`;
+      }
+      if (status) {
+        endpoint += `&status=${encodeURIComponent(status)}`;
       }
 
       const response = await apiClient.get(endpoint);

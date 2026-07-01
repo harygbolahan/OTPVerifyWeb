@@ -21,11 +21,49 @@ import { formatNaira, formatDate } from "../../lib/utils";
 import { useAdmin } from "../../contexts/AdminContext";
 import { useToast } from "../../contexts/ToastContext";
 
+const tabs = [
+  { id: "all", label: "All Orders", status: "", countKey: "all", colorClass: "blue" },
+  { id: "pending", label: "Pending", status: "pending_sms", countKey: "pending", colorClass: "yellow" },
+  { id: "completed", label: "Completed", status: "completed", countKey: "completed", colorClass: "green" },
+  // { id: "refunded", label: "Refunded", status: "refunded", countKey: "refunded", colorClass: "red" },
+  { id: "cancelled", label: "Cancelled", status: "cancelled", countKey: "cancelled", colorClass: "cancelled" },
+  // { id: "timed_out", label: "Timed Out", status: "timed_out", countKey: "timed_out", colorClass: "orange" },
+];
+
+const extractCounts = (response) => {
+  if (!response) {
+    return { all: 0, pending: 0, completed: 0, refunded: 0, cancelled: 0, timed_out: 0 };
+  }
+
+  // 1. Try from response.counts
+  if (response.counts) {
+    return {
+      all: response.counts.all ?? response.counts.all_orders ?? response.orders?.total ?? 0,
+      pending: response.counts.pending ?? response.counts.pending_sms ?? response.counts.pending_orders ?? 0,
+      completed: response.counts.completed ?? response.counts.completed_orders ?? 0,
+      refunded: response.counts.refunded ?? response.counts.refunded_orders ?? 0,
+      cancelled: response.counts.cancelled ?? response.counts.cancelled_orders ?? 0,
+      timed_out: response.counts.timed_out ?? response.counts.timeout ?? response.counts.timed_out_orders ?? 0,
+    };
+  }
+
+  // 2. Try top-level response properties
+  const all = response.all ?? response.all_count ?? response.all_orders_count ?? response.orders_count ?? response.total ?? response.orders?.total ?? 0;
+  const pending = response.pending ?? response.pending_sms ?? response.pending_count ?? response.pending_orders_count ?? response.pending_sms_count ?? 0;
+  const completed = response.completed ?? response.completed_count ?? response.completed_orders_count ?? 0;
+  const refunded = response.refunded ?? response.refunded_count ?? response.refunded_orders_count ?? 0;
+  const cancelled = response.cancelled ?? response.cancelled_count ?? response.cancelled_orders_count ?? 0;
+  const timed_out = response.timed_out ?? response.timed_out_count ?? response.timed_out_orders_count ?? response.timeout_count ?? response.timeout ?? 0;
+
+  return { all, pending, completed, refunded, cancelled, timed_out };
+};
+
 export default function OrderManagement() {
   const { orders, loading, fetchOrders, getNumberOtp, cancelOrder } =
     useAdmin();
   const { success: showSuccess } = useToast();
 
+  const [activeTab, setActiveTab] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [showCancelModal, setShowCancelModal] = useState(false);
@@ -35,13 +73,24 @@ export default function OrderManagement() {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
 
+  // Extract counts and paginationData safely
+  const counts = extractCounts(orders);
+  const isTimedOutTab = activeTab === "timed_out";
+  const paginationData = isTimedOutTab 
+    ? { current_page: 1, data: [], total: 0, last_page: 1 }
+    : (orders?.orders ? orders.orders : orders);
+
   useEffect(() => {
-    fetchOrders(currentPage, searchQuery);
-  }, [fetchOrders, currentPage]);
+    if (activeTab === "timed_out") return;
+    const selectedTab = tabs.find((t) => t.id === activeTab);
+    const searchTerm = activeTab === "all" ? searchQuery : (selectedTab?.status || "");
+    fetchOrders(currentPage, searchTerm);
+  }, [fetchOrders, currentPage, activeTab]);
 
   const handleSearch = (e) => {
     e?.preventDefault();
     setCurrentPage(1);
+    setActiveTab("all");
     fetchOrders(1, searchQuery);
   };
 
@@ -75,14 +124,25 @@ export default function OrderManagement() {
 
   const handlePageChange = (page) => {
     setCurrentPage(page);
-    fetchOrders(page, searchQuery);
+    if (activeTab === "timed_out") return;
+    const selectedTab = tabs.find((t) => t.id === activeTab);
+    const searchTerm = activeTab === "all" ? searchQuery : (selectedTab?.status || "");
+    fetchOrders(page, searchTerm);
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleTabChange = (tabId) => {
+    setActiveTab(tabId);
+    setCurrentPage(1);
+    if (tabId !== "all") {
+      setSearchQuery("");
+    }
   };
 
   const getPageNumbers = () => {
     const pages = [];
     const maxVisiblePages = 5;
-    const totalPagesCount = orders?.last_page || 1;
+    const totalPagesCount = paginationData?.last_page || 1;
 
     if (totalPagesCount <= maxVisiblePages) {
       for (let i = 1; i <= totalPagesCount; i++) {
@@ -115,8 +175,14 @@ export default function OrderManagement() {
         return "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400";
       case "pending_sms":
         return "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400";
+      case "refunded":
+        return "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400";
       case "cancelled":
-        return "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400";
+        return "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-400";
+      case "timed_out":
+      case "timeout":
+      case "timedout":
+        return "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400";
       default:
         return "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400";
     }
@@ -149,11 +215,16 @@ export default function OrderManagement() {
               Order Management
             </h1>
             <p className="text-gray-600 dark:text-gray-400 mt-1 text-sm">
-              {orders?.total || 0} orders found
+              {paginationData?.total || 0} orders found
             </p>
           </div>
           <button
-            onClick={() => fetchOrders(currentPage, searchQuery)}
+            onClick={() => {
+              if (activeTab === "timed_out") return;
+              const selectedTab = tabs.find((t) => t.id === activeTab);
+              const searchTerm = activeTab === "all" ? searchQuery : (selectedTab?.status || "");
+              fetchOrders(currentPage, searchTerm);
+            }}
             disabled={loading}
             className="self-start sm:self-auto flex items-center gap-2 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-xl font-semibold border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
           >
@@ -165,7 +236,7 @@ export default function OrderManagement() {
         {/* Search */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
           <form onSubmit={handleSearch} className="relative flex gap-2">
-            <div className="relative flex-1">
+            <div className="relative flex-1 min-w-0">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 type="text"
@@ -182,6 +253,56 @@ export default function OrderManagement() {
               Search
             </button>
           </form>
+        </div>
+
+        {/* Status Filter Tabs */}
+        <div className="flex flex-wrap items-center gap-2">
+          {tabs.map((tab) => {
+            if (!tab) return null;
+            const count = counts[tab.countKey] || 0;
+            const isActive = activeTab === tab.id;
+            
+            let btnClass = "";
+            let badgeClass = "";
+            
+            if (isActive) {
+              if (tab.colorClass === "blue") {
+                btnClass = "bg-blue-600 text-white border-transparent";
+                badgeClass = "bg-blue-500/50 text-white";
+              } else if (tab.colorClass === "yellow") {
+                btnClass = "bg-amber-50/70 border-amber-300 text-amber-800 dark:bg-amber-950/20 dark:border-amber-900/50 dark:text-amber-400";
+                badgeClass = "bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-300";
+              } else if (tab.colorClass === "green") {
+                btnClass = "bg-emerald-50/70 border-emerald-300 text-emerald-800 dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:text-emerald-400";
+                badgeClass = "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-300";
+              } else if (tab.colorClass === "red") {
+                btnClass = "bg-rose-50/70 border-rose-300 text-rose-800 dark:bg-rose-950/20 dark:border-rose-900/50 dark:text-rose-400";
+                badgeClass = "bg-rose-100 text-rose-900 dark:bg-rose-900/40 dark:text-rose-300";
+              } else if (tab.colorClass === "cancelled") {
+                btnClass = "bg-slate-50/70 border-slate-300 text-slate-800 dark:bg-slate-950/20 dark:border-slate-900/50 dark:text-slate-400";
+                badgeClass = "bg-slate-200 text-slate-905 dark:bg-slate-800 dark:text-slate-300";
+              } else if (tab.colorClass === "orange") {
+                btnClass = "bg-orange-50/70 border-orange-300 text-orange-800 dark:bg-orange-950/20 dark:border-orange-900/50 dark:text-orange-400";
+                badgeClass = "bg-orange-100 text-orange-900 dark:bg-orange-900/40 dark:text-orange-300";
+              }
+            } else {
+              btnClass = "bg-white text-gray-500 border-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700";
+              badgeClass = "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300";
+            }
+            
+            return (
+              <button
+                key={tab.id}
+                onClick={() => handleTabChange(tab.id)}
+                className={`flex items-center gap-2 px-4 py-2 border rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 ${btnClass}`}
+              >
+                {tab.label}
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badgeClass}`}>
+                  {count.toLocaleString()}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Desktop Table */}
@@ -214,8 +335,8 @@ export default function OrderManagement() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-                {orders?.data?.length > 0 ? (
-                  orders.data.map((order) => (
+                {paginationData?.data?.length > 0 ? (
+                  paginationData.data.map((order) => (
                     <tr
                       key={order.id}
                       className="hover:bg-gray-50 dark:hover:bg-gray-700/50"
@@ -296,6 +417,11 @@ export default function OrderManagement() {
                               <XCircle className="w-3 h-3" />
                               CANCELLED
                             </>
+                          ) : order.status === "refunded" ? (
+                            <>
+                              <XCircle className="w-3 h-3" />
+                              REFUNDED
+                            </>
                           ) : (
                             order.status.toUpperCase()
                           )}
@@ -346,8 +472,8 @@ export default function OrderManagement() {
 
         {/* Mobile Cards */}
         <div className="lg:hidden space-y-4">
-          {orders?.data?.length > 0 ? (
-            orders.data.map((order) => (
+          {paginationData?.data?.length > 0 ? (
+            paginationData.data.map((order) => (
               <div
                 key={order.id}
                 className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700"
@@ -378,6 +504,11 @@ export default function OrderManagement() {
                           <>
                             <XCircle className="w-3 h-3" />
                             Cancelled
+                          </>
+                        ) : order.status === "refunded" ? (
+                          <>
+                            <XCircle className="w-3 h-3" />
+                            Refunded
                           </>
                         ) : (
                           order.status
@@ -504,7 +635,7 @@ export default function OrderManagement() {
       </div>
 
       {/* Pagination */}
-      {orders && orders.last_page > 1 && (
+      {paginationData && paginationData.last_page > 1 && (
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             {/* Items per page selector */}
@@ -527,14 +658,14 @@ export default function OrderManagement() {
                 <option value={100}>100</option>
               </select>
               <span className="text-sm text-gray-600 dark:text-gray-400">
-                of {orders.total} orders
+                of {paginationData.total} orders
               </span>
             </div>
 
             {/* Page info and navigation */}
             <div className="flex items-center gap-2">
               <span className="text-sm text-gray-600 dark:text-gray-400 mr-2">
-                Page {currentPage} of {orders.last_page}
+                Page {currentPage} of {paginationData.last_page}
               </span>
 
               {/* Previous button */}
@@ -576,7 +707,7 @@ export default function OrderManagement() {
               {/* Next button */}
               <button
                 onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage === orders?.last_page}
+                disabled={currentPage === paginationData?.last_page}
                 className="p-2 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 title="Next page"
               >
@@ -986,6 +1117,13 @@ export default function OrderManagement() {
           to {
             transform: translateY(0);
           }
+        }
+        .scrollbar-none::-webkit-scrollbar {
+          display: none;
+        }
+        .scrollbar-none {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
         }
       `}</style>
     </div>
