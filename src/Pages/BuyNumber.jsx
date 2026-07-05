@@ -18,6 +18,26 @@ import { useOrders } from "../contexts/OrderContext";
 import { useUser } from "../contexts/UserContext";
 import { getServerConfig, getStepLabel } from "../lib/serverConfig";
 
+const SERVICE_SORT_PREFIX_REGEX = /^(\d+)\s*::\s*(.+)$/;
+
+const getServiceMeta = (service) => {
+  const rawName = service?.name ?? service?.service ?? "";
+  const normalizedName = String(rawName).trim();
+  const match = normalizedName.match(SERVICE_SORT_PREFIX_REGEX);
+
+  if (match) {
+    return {
+      displayName: match[2].trim(),
+      sortOrder: Number.parseInt(match[1], 10),
+    };
+  }
+
+  return {
+    displayName: normalizedName || "Unknown",
+    sortOrder: Number.POSITIVE_INFINITY,
+  };
+};
+
 export default function BuyNumber() {
   const navigate = useNavigate();
   const { balance, fetchProfile } = useUser();
@@ -57,7 +77,18 @@ export default function BuyNumber() {
 
   const loadServers = async () => {
     const data = await fetchServers();
-    setServers(data || []);
+    const sortedServers = [...(data || [])].sort((a, b) => {
+      const serverA = getServiceMeta(a);
+      const serverB = getServiceMeta(b);
+
+      if (serverA.sortOrder !== serverB.sortOrder) {
+        return serverA.sortOrder - serverB.sortOrder;
+      }
+
+      return serverA.displayName.localeCompare(serverB.displayName);
+    });
+
+    setServers(sortedServers);
   };
 
   // Get current step name
@@ -200,7 +231,7 @@ export default function BuyNumber() {
 
       setPriceData({
         status: "success",
-        server: selectedServer.service,
+        server: getServiceMeta(selectedServer).displayName,
         data: {
           price: priceInNaira,
           currency: "NGN",
@@ -338,15 +369,28 @@ export default function BuyNumber() {
     }
   };
 
+  const sortedServices = useMemo(() => {
+    return [...services].sort((a, b) => {
+      const serviceA = getServiceMeta(a);
+      const serviceB = getServiceMeta(b);
+
+      if (serviceA.sortOrder !== serviceB.sortOrder) {
+        return serviceA.sortOrder - serviceB.sortOrder;
+      }
+
+      return serviceA.displayName.localeCompare(serviceB.displayName);
+    });
+  }, [services]);
+
   const filteredServices = useMemo(() => {
     if (!searchQuery.trim()) {
-      return services;
+      return sortedServices;
     }
-    return services.filter((s) => {
-      const serviceName = s.name ? String(s.name) : "";
+    return sortedServices.filter((s) => {
+      const { displayName: serviceName } = getServiceMeta(s);
       return serviceName.toLowerCase().includes(searchQuery.toLowerCase());
     });
-  }, [searchQuery, services]);
+  }, [searchQuery, sortedServices]);
 
   const filteredCountries = useMemo(() => {
     if (!countrySearchQuery.trim()) {
@@ -458,7 +502,7 @@ export default function BuyNumber() {
                       </div>
                       <div>
                         <span className="text-lg font-semibold text-gray-900 dark:text-white block">
-                          {server.service}
+                          {getServiceMeta(server).displayName}
                         </span>
                         <span className="text-sm text-gray-500 dark:text-gray-400">
                           {server.description}
@@ -695,9 +739,7 @@ export default function BuyNumber() {
                 {filteredServices.map((service) => {
                   // Handle both 'code' and 'id' fields (Server 3 uses 'id' for swift provider)
                   const serviceCode = service.code || service.id;
-                  const serviceName = service.name
-                    ? String(service.name)
-                    : "Unknown";
+                  const { displayName: serviceName } = getServiceMeta(service);
                   const logoUrl = getServiceLogoUrl(serviceName);
 
                   // Check if this is Server 3 swift provider (has stock/amount data)
@@ -804,7 +846,8 @@ export default function BuyNumber() {
                 <p className="text-sm text-gray-500 dark:text-gray-400">
                   {providers.length} provider
                   {providers.length !== 1 ? "s" : ""} available for{" "}
-                  {selectedService?.name} in {selectedCountry?.name}
+                  {getServiceMeta(selectedService).displayName} in{" "}
+                  {selectedCountry?.name}
                 </p>
                 {/* <p className=" text-xs  text-primary-purple dark:text-gray-400">
                                 For fast OTP delivery, purchase using the provider with the Highest success rate
@@ -896,7 +939,7 @@ export default function BuyNumber() {
                 <div className="flex items-center justify-between pb-4 border-b border-white/20">
                   <span className="text-sm opacity-90">Server</span>
                   <span className="font-semibold">
-                    {selectedServer?.service}
+                    {getServiceMeta(selectedServer).displayName}
                   </span>
                 </div>
 
@@ -920,7 +963,9 @@ export default function BuyNumber() {
 
                 <div className="flex items-center justify-between pb-4 border-b border-white/20">
                   <span className="text-sm opacity-90">Service</span>
-                  <span className="font-semibold">{selectedService?.name}</span>
+                  <span className="font-semibold">
+                    {getServiceMeta(selectedService).displayName}
+                  </span>
                 </div>
 
                 <div className="flex items-center justify-between pt-2">
