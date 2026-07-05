@@ -30,6 +30,7 @@ export default function ServerManagement() {
     api_margin: "",
     reseller_margin: "",
     description: "",
+    username: "",
   });
 
   useEffect(() => {
@@ -56,13 +57,18 @@ export default function ServerManagement() {
       api_margin: server.api_margin,
       reseller_margin: server.reseller_margin,
       description: server.description,
+      username: server.username || "",
     });
     setShowEditModal(true);
   };
 
   const handleUpdate = async (e) => {
     e.preventDefault();
-    const result = await updateServer(selectedServer.id, formData);
+    const payload = { ...formData };
+    if (selectedServer?.id !== 6) {
+      delete payload.username;
+    }
+    const result = await updateServer(selectedServer.id, payload);
     if (result.success) {
       showSuccess(result.message || "Server updated successfully");
       setShowEditModal(false);
@@ -298,19 +304,37 @@ export default function ServerManagement() {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  API Key <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={formData.apikey}
-                  onChange={(e) =>
-                    setFormData({ ...formData, apikey: e.target.value })
-                  }
-                  required
-                  className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-purple focus:outline-none font-mono text-sm"
-                />
+              <div className={selectedServer?.id === 6 ? "grid grid-cols-1 md:grid-cols-2 gap-4" : ""}>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    API Key <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.apikey}
+                    onChange={(e) =>
+                      setFormData({ ...formData, apikey: e.target.value })
+                    }
+                    required
+                    className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-purple focus:outline-none font-mono text-sm"
+                  />
+                </div>
+                {selectedServer?.id === 6 && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      Username <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.username}
+                      onChange={(e) =>
+                        setFormData({ ...formData, username: e.target.value })
+                      }
+                      required
+                      className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-purple focus:outline-none text-sm"
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -91,8 +91,8 @@ export default function BuyNumber() {
 
     const serverId = server.id;
 
-    // Handle Server 1 (USA only) - go directly to services
-    if (serverId === 1) {
+    // Handle USA only servers - go directly to services
+    if (config?.type === "usa_only") {
       const servicesData = await fetchServices(serverId);
       if (servicesData && servicesData.services) {
         setServices(servicesData.services);

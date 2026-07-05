@@ -36,6 +36,14 @@ export const SERVER_CONFIGS = {
     hasProvider: true,
     providerTiming: "after_service",
   },
+  6: {
+    type: "usa_only",
+    steps: ["service", "confirm"],
+    hasCountries: false,
+    hasProvider: false,
+    providerTiming: null,
+    defaultCountry: "0",
+  },
 };
 
 export const getServerConfig = (serverId) => {
