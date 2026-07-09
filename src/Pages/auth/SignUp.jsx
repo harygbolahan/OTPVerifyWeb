@@ -18,6 +18,7 @@ const SignUp = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [agreeToTerms, setAgreeToTerms] = useState(false);
   const { register } = useAuth();
   const { success, error } = useToast();
   const colors = useSiteColors();
@@ -38,6 +39,16 @@ const SignUp = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // Phone number validation: optional '+' prefix, followed by 7 to 15 digits
+    const phoneRegex = /^\+?[0-9]{7,15}$/;
+    if (!phoneRegex.test(formData.phone_number)) {
+      return error("Please enter a valid phone number (7-15 digits, e.g. +1234567890)");
+    }
+
+    if (!agreeToTerms) {
+      return error("You must agree to the Terms of Service and Privacy Policy");
+    }
+
     if (formData.password !== formData.password_confirmation) {
       return error("Passwords do not match");
     }
@@ -48,7 +59,7 @@ const SignUp = () => {
       const result = await register(formData);
       if (result.success) {
         success("Registration successful!");
-        navigate("/dashboard");
+        navigate("/thank-you");
       } else {
         error(result.error || "Registration failed");
       }
@@ -202,7 +213,8 @@ const SignUp = () => {
 
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Referral Code (Optional)
+                Referral Code (Optional) <br />
+                <span className="text-red-500 text-xs ml-2">(Leave empty if you don't have a referral code)</span>
               </label>
               <input
                 type="text"
@@ -210,7 +222,7 @@ const SignUp = () => {
                 value={formData.refer_by}
                 onChange={handleChange}
                 className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:border-transparent text-gray-900"
-                placeholder="Enter referral code"
+                placeholder="Leave empty if you don't have a referral code"
                 onFocus={(e) => {
                   e.target.style.boxShadow = `0 0 0 2px ${colors.primary}`;
                 }}
@@ -218,6 +230,37 @@ const SignUp = () => {
                   e.target.style.boxShadow = "";
                 }}
               />
+            </div>
+
+            <div className="flex items-start gap-3 my-2">
+              <input
+                type="checkbox"
+                id="agreeToTerms"
+                checked={agreeToTerms}
+                onChange={(e) => setAgreeToTerms(e.target.checked)}
+                className="mt-1 h-4 w-4 rounded border-gray-300 cursor-pointer"
+                style={{
+                  accentColor: colors.primary,
+                }}
+              />
+              <label htmlFor="agreeToTerms" className="text-sm text-gray-600 cursor-pointer select-none">
+                I agree to the{" "}
+                <Link
+                  to="/terms-of-service"
+                  className="font-semibold text-gray-900 hover:underline"
+                  style={{ color: colors.primary }}
+                >
+                  Terms of Service
+                </Link>{" "}
+                and{" "}
+                <Link
+                  to="/privacy-policy"
+                  className="font-semibold text-gray-900 hover:underline"
+                  style={{ color: colors.primary }}
+                >
+                  Privacy Policy
+                </Link>
+              </label>
             </div>
 
             <button

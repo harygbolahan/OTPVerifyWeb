@@ -17,6 +17,7 @@ import Splash from "./Pages/Splash";
 import Login from "./Pages/auth/Login";
 import SignUp from "./Pages/auth/SignUp";
 import ForgotPassword from "./Pages/auth/ForgotPassword";
+import ThankYou from "./Pages/auth/ThankYou";
 import Dashboard from "./Pages/Dashboard";
 import BuyNumber from "./Pages/BuyNumber";
 import ActiveNumber from "./Pages/ActiveNumber";
@@ -85,6 +86,7 @@ function App() {
                               <Route path="/splash" element={<Splash />} />
                               <Route path="/login" element={<Login />} />
                               <Route path="/signup" element={<SignUp />} />
+                              <Route path="/thank-you" element={<ThankYou />} />
                               <Route
                                 path="/forgot-password"
                                 element={<ForgotPassword />}
