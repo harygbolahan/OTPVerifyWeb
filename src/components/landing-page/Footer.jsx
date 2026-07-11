@@ -139,7 +139,7 @@ const Footer = () => {
                   </span>
                 </div>
                 <p className="text-xl font-bold font-status">
-                  otpverify2026@gmail.com
+                  support@otpverify.com
                 </p>
               </a>
               <div className="p-6 bg-white/5 rounded-3xl border border-white/5">
