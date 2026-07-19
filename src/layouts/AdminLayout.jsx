@@ -18,6 +18,8 @@ import {
   Bell,
   BarChart3,
   Wallet,
+  Bot,
+  Send,
 } from "lucide-react";
 import { useSiteConfig } from "../contexts/SiteConfigContext";
 import { useAuth } from "../contexts/AuthContext";
@@ -103,6 +105,24 @@ export default function AdminLayout() {
         icon: MessageCircle,
         label: "Support",
         permission: "admin/support",
+      },
+      {
+        path: "/controller/telegram/live-support",
+        icon: Send,
+        label: "Telegram Live Support",
+        permission: "admin/support",
+      },
+      {
+        path: "/controller/telegram/settings",
+        icon: Bot,
+        label: "Telegram Settings",
+        permission: "admin/settings",
+      },
+      {
+        path: "/controller/telegram/analytics",
+        icon: BarChart3,
+        label: "Telegram Analytics",
+        permission: "admin/analysis",
       },
       {
         path: "/controller/assists",

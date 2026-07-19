@@ -341,6 +341,39 @@ export const UserProvider = ({ children }) => {
     }
   };
 
+  // ── Telegram Account Linking ──────────────────────────────────────────────────
+
+  const generateTelegramLinkToken = async () => {
+    try {
+      const response = await apiClient.post("/user/telegram/link-token");
+      return { success: true, data: response };
+    } catch (error) {
+      const msg = error instanceof APIError ? error.message : "Failed to generate Telegram link";
+      return { success: false, error: msg };
+    }
+  };
+
+  const getTelegramStatus = async () => {
+    try {
+      const response = await apiClient.get("/user/telegram/status");
+      return { success: true, data: response };
+    } catch (error) {
+      const msg = error instanceof APIError ? error.message : "Failed to fetch Telegram status";
+      return { success: false, error: msg };
+    }
+  };
+
+  const unlinkTelegram = async () => {
+    try {
+      await apiClient.post("/user/telegram/unlink");
+      await fetchProfile();
+      return { success: true };
+    } catch (error) {
+      const msg = error instanceof APIError ? error.message : "Failed to unlink Telegram";
+      return { success: false, error: msg };
+    }
+  };
+
   // Fetch profile on mount if authenticated
   useEffect(() => {
     if (isAuthenticated && !profile) {
@@ -378,6 +411,9 @@ export const UserProvider = ({ children }) => {
     updateApiKey,
     fetchUpgradeInfo,
     upgradeAccount,
+    generateTelegramLinkToken,
+    getTelegramStatus,
+    unlinkTelegram,
   };
 
   return <UserContext.Provider value={value}>{children}</UserContext.Provider>;

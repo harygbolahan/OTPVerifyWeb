@@ -13,3 +13,6 @@ export { default as AdminNotifications } from './AdminNotifications';
 export { default as SalesAnalysis } from './SalesAnalysis';
 export { default as TutorialManagement } from './TutorialManagement';
 export { default as RegistrationAnalysis } from './RegistrationAnalysis';
+export { default as TelegramSettings } from './TelegramSettings';
+export { default as TelegramLiveSupport } from './TelegramLiveSupport';
+export { default as TelegramAnalytics } from './TelegramAnalytics';

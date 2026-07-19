@@ -1088,6 +1088,171 @@ export const AdminProvider = ({ children }) => {
     }
   }, [showError]);
 
+  // ── Telegram Admin Functions ─────────────────────────────────────────────────
+
+  const fetchTelegramSettings = useCallback(async () => {
+    try {
+      const res = await apiClient.get("/admin/telegram/settings");
+      return { success: true, data: res };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }, []);
+
+  const saveTelegramSettings = useCallback(async (settings) => {
+    try {
+      await apiClient.post("/admin/telegram/settings", settings);
+      return { success: true };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }, []);
+
+  const registerTelegramWebhook = useCallback(async () => {
+    try {
+      const res = await apiClient.post("/admin/telegram/webhook/register");
+      return { success: true, data: res };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }, []);
+
+  const fetchTelegramTriggers = useCallback(async () => {
+    try {
+      const res = await apiClient.get("/admin/telegram/triggers");
+      return { success: true, data: res };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }, []);
+
+  const addTelegramTrigger = useCallback(async (trigger) => {
+    try {
+      const res = await apiClient.post("/admin/telegram/triggers", trigger);
+      return { success: true, data: res };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }, []);
+
+  const deleteTelegramTrigger = useCallback(async (id) => {
+    try {
+      await apiClient.delete(`/admin/telegram/triggers/${id}`);
+      return { success: true };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }, []);
+
+  const sendTelegramBroadcast = useCallback(async (payload) => {
+    try {
+      const res = await apiClient.post("/admin/telegram/broadcast", payload);
+      return { success: true, data: res };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }, []);
+
+  const scheduleTelegramBroadcast = useCallback(async (payload) => {
+    try {
+      const res = await apiClient.post("/admin/telegram/broadcast/schedule", payload);
+      return { success: true, data: res };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }, []);
+
+  const fetchScheduledBroadcasts = useCallback(async () => {
+    try {
+      const res = await apiClient.get("/admin/telegram/broadcast/scheduled");
+      return { success: true, data: res };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }, []);
+
+  const fetchTelegramSessions = useCallback(async (search = "") => {
+    try {
+      const url = search ? `/admin/telegram/live-support?search=${encodeURIComponent(search)}` : "/admin/telegram/live-support";
+      const res = await apiClient.get(url);
+      return { success: true, data: res };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }, []);
+
+  const fetchTelegramSession = useCallback(async (chatId) => {
+    try {
+      const res = await apiClient.get(`/admin/telegram/live-support/${encodeURIComponent(chatId)}`);
+      return { success: true, data: res };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }, []);
+
+  const replyTelegramSession = useCallback(async (chatId, message) => {
+    try {
+      const res = await apiClient.post("/admin/telegram/live-support/reply", { chat_id: chatId, message });
+      return { success: true, data: res };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }, []);
+
+  const toggleTelegramAgent = useCallback(async (chatId) => {
+    try {
+      const res = await apiClient.post("/admin/telegram/live-support/toggle-agent", { chat_id: chatId });
+      return { success: true, data: res };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }, []);
+
+  const claimTelegramSession = useCallback(async (chatId) => {
+    try {
+      await apiClient.post("/admin/telegram/live-support/claim", { chat_id: chatId });
+      return { success: true };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }, []);
+
+  const releaseTelegramSession = useCallback(async (chatId) => {
+    try {
+      await apiClient.post("/admin/telegram/live-support/release", { chat_id: chatId });
+      return { success: true };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }, []);
+
+  const closeTelegramSession = useCallback(async (chatId, tag = "") => {
+    try {
+      await apiClient.post("/admin/telegram/live-support/close", { chat_id: chatId, tag });
+      return { success: true };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }, []);
+
+  const toggleTelegramBlock = useCallback(async (chatId) => {
+    try {
+      const res = await apiClient.post("/admin/telegram/live-support/block", { chat_id: chatId });
+      return { success: true, data: res };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }, []);
+
+  const fetchTelegramAnalytics = useCallback(async () => {
+    try {
+      const res = await apiClient.get("/admin/telegram/analytics");
+      return { success: true, data: res };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }, []);
+
   const value = {
     dashboardStats,
     users,
@@ -1127,6 +1292,25 @@ export const AdminProvider = ({ children }) => {
     manualCreditDebit,
     fetchAdminAssists,
     updateAdminPermissions,
+    // Telegram
+    fetchTelegramSettings,
+    saveTelegramSettings,
+    registerTelegramWebhook,
+    fetchTelegramTriggers,
+    addTelegramTrigger,
+    deleteTelegramTrigger,
+    sendTelegramBroadcast,
+    scheduleTelegramBroadcast,
+    fetchScheduledBroadcasts,
+    fetchTelegramSessions,
+    fetchTelegramSession,
+    replyTelegramSession,
+    toggleTelegramAgent,
+    claimTelegramSession,
+    releaseTelegramSession,
+    closeTelegramSession,
+    toggleTelegramBlock,
+    fetchTelegramAnalytics,
   };
 
   return (

@@ -57,6 +57,9 @@ import {
   SalesAnalysis,
   TutorialManagement,
   RegistrationAnalysis,
+  TelegramSettings,
+  TelegramLiveSupport,
+  TelegramAnalytics,
 } from "./Pages/admin";
 import AdminWallet from "./Pages/admin/AdminWallet";
 import UserDetails from "./Pages/admin/UserDetails";
@@ -209,6 +212,18 @@ function App() {
                                 <Route
                                   path="settings"
                                   element={<AdminSettings />}
+                                />
+                                <Route
+                                  path="telegram/settings"
+                                  element={<TelegramSettings />}
+                                />
+                                <Route
+                                  path="telegram/live-support"
+                                  element={<TelegramLiveSupport />}
+                                />
+                                <Route
+                                  path="telegram/analytics"
+                                  element={<TelegramAnalytics />}
                                 />
                                 <Route
                                   path="assists"
