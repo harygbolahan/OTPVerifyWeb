@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { useState } from "react";
 import {
   Headphones,
   MessageCircle,
@@ -9,10 +10,14 @@ import {
   ExternalLink,
   MessageSquare,
   Send,
+  RefreshCw,
 } from "lucide-react";
 import AppHeader from "../components/ui/AppHeader";
+import BottomSheet from "../components/ui/BottomSheet";
 import { useLiveChat } from "../contexts/LiveChatContext";
 import { useSiteConfig } from "../contexts/SiteConfigContext";
+import { useUser } from "../contexts/UserContext";
+import { useToast } from "../contexts/ToastContext";
 import { useNavigate } from "react-router-dom";
 import SEO from "../components/SEO";
 
@@ -20,25 +25,69 @@ export default function Support() {
   const { toggleChat } = useLiveChat();
   const { config } = useSiteConfig();
   const navigate = useNavigate();
+  const toast = useToast();
+  const {
+    generateTelegramLinkToken,
+    getTelegramStatus,
+    unlinkTelegram,
+  } = useUser();
+
+  // Telegram Link States
+  const [isTelegramOpen, setIsTelegramOpen] = useState(false);
+  const [telegramStatus, setTelegramStatus] = useState({
+    linked: false,
+    telegram_chat_id: null,
+    telegram_linked_at: null,
+  });
+  const [telegramLinkData, setTelegramLinkData] = useState(null);
+  const [isTelegramLoading, setIsTelegramLoading] = useState(false);
+
+  const fetchTelegramStatusData = async () => {
+    setIsTelegramLoading(true);
+    const res = await getTelegramStatus();
+    setIsTelegramLoading(false);
+    if (res?.success) {
+      setTelegramStatus(res.data);
+    }
+  };
+
+  const handleOpenTelegramSheet = () => {
+    setIsTelegramOpen(true);
+    fetchTelegramStatusData();
+  };
+
+  const handleGenerateLink = async () => {
+    setIsTelegramLoading(true);
+    const res = await generateTelegramLinkToken();
+    setIsTelegramLoading(false);
+    if (res?.success) {
+      setTelegramLinkData(res.data);
+    } else {
+      toast.error(res?.error || "Failed to generate link");
+    }
+  };
+
+  const handleUnlinkTelegram = async () => {
+    setIsTelegramLoading(true);
+    const res = await unlinkTelegram();
+    setIsTelegramLoading(false);
+    if (res?.success) {
+      toast.success("Telegram unlinked successfully");
+      setTelegramStatus({ linked: false, telegram_chat_id: null, telegram_linked_at: null });
+      setTelegramLinkData(null);
+    } else {
+      toast.error(res?.error || "Failed to unlink");
+    }
+  };
+
+  const botUsername = (config?.tg_bot_username || "otpverifytestbot").replace("@", "");
 
   const supportOptions = [
-    // {
-    //   title: "Live Chat",
-    //   description: "Chat with our support team in real-time",
-    //   icon: <MessageCircle className="w-6 h-6" />,
-    //   action: toggleChat,
-    //   color: "bg-blue-500",
-    //   lightColor: "bg-blue-50 dark:bg-blue-900/20",
-    //   textColor: "text-blue-600 dark:text-blue-400"
-    // },
     {
       title: "Telegram Support Bot",
       description: "Chat with our automated assistant & live agents",
       icon: <Send className="w-6 h-6" />,
-      action: () => {
-        const botUsername = (config?.tg_bot_username || "otpverifytestbot").replace("@", "");
-        window.open(`https://t.me/${botUsername}`, "_blank");
-      },
+      action: handleOpenTelegramSheet,
       color: "bg-purple-500",
       lightColor: "bg-purple-50 dark:bg-purple-900/20",
       textColor: "text-purple-600 dark:text-purple-400",
@@ -63,13 +112,6 @@ export default function Support() {
       textColor: "text-sky-600 dark:text-sky-400",
       hide: !config.telegram,
     },
-    // {
-    //   title: "Frequently Asked Questions",
-    //   description: "Find quick answers to common questions",
-    //   icon: <HelpCircle className="w-6 h-6" />,
-    //   action: () => navigate("/faq"),
-    //   color: "bg-purple-500",
-    // },
     {
       title: "Email Us",
       description: "Send us an email for detailed inquiries",
@@ -167,6 +209,142 @@ export default function Support() {
             </p>
           </motion.div>
         </div>
+
+        {/* Telegram Support Bot & Linking Bottom Sheet */}
+        <BottomSheet
+          isOpen={isTelegramOpen}
+          onClose={() => {
+            setIsTelegramOpen(false);
+            setTelegramLinkData(null);
+          }}
+          title="Telegram Support Bot"
+        >
+          <div className="space-y-4">
+            {telegramStatus.linked ? (
+              // Linked State
+              <div className="space-y-4">
+                <div className="bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800 rounded-[20px] p-6 text-center">
+                  <Send className="w-16 h-16 text-green-600 dark:text-green-400 mx-auto mb-4" />
+                  <h3 className="text-lg font-bold text-green-900 dark:text-green-100 mb-1">
+                    Telegram Linked Successfully!
+                  </h3>
+                  <p className="text-sm text-green-700 dark:text-green-300">
+                    You will now receive instant OTP codes and account updates directly via Telegram.
+                  </p>
+                </div>
+
+                <div className="bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-[16px] p-4 space-y-2.5">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500 dark:text-gray-400">Telegram Chat ID</span>
+                    <span className="font-semibold text-gray-900 dark:text-white">{telegramStatus.telegram_chat_id}</span>
+                  </div>
+                  {telegramStatus.telegram_linked_at && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-500 dark:text-gray-400">Linked Date</span>
+                      <span className="font-semibold text-gray-900 dark:text-white">
+                        {new Date(telegramStatus.telegram_linked_at).toLocaleDateString()}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <motion.a
+                    href={`https://t.me/${botUsername}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    whileTap={{ scale: 0.98 }}
+                    className="w-full bg-purple-600 hover:bg-purple-700 text-white rounded-[16px] py-4 font-bold text-center flex items-center justify-center gap-2"
+                  >
+                    Open Bot in Telegram
+                    <ExternalLink className="w-4 h-4" />
+                  </motion.a>
+
+                  <motion.button
+                    whileTap={{ scale: 0.98 }}
+                    onClick={handleUnlinkTelegram}
+                    disabled={isTelegramLoading}
+                    className="w-full bg-red-600 hover:bg-red-700 text-white rounded-[16px] py-4 font-bold shadow-lg shadow-red-200 dark:shadow-none flex items-center justify-center gap-2"
+                  >
+                    {isTelegramLoading ? "Processing..." : "Unlink Telegram Account"}
+                  </motion.button>
+                </div>
+              </div>
+            ) : (
+              // Unlinked State
+              <div className="space-y-4">
+                <div className="bg-linear-to-br from-sky-50 to-indigo-50 dark:from-sky-950/20 dark:to-indigo-950/20 border border-sky-100 dark:border-indigo-900/30 rounded-[20px] p-6 text-center">
+                  <Send className="w-16 h-16 text-sky-500 dark:text-sky-400 mx-auto mb-4" />
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+                    Link with Telegram
+                  </h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                    Get real-time OTP notifications & instant support directly inside Telegram. You don't have to stay on this website waiting for codes!
+                  </p>
+                </div>
+
+                {!telegramLinkData ? (
+                  <div className="space-y-4">
+                    <motion.button
+                      whileTap={{ scale: 0.98 }}
+                      onClick={handleGenerateLink}
+                      disabled={isTelegramLoading}
+                      className="w-full bg-linear-to-r from-sky-500 to-indigo-600 text-white rounded-[16px] py-4 font-bold shadow-lg shadow-sky-200 dark:shadow-none flex items-center justify-center"
+                    >
+                      {isTelegramLoading ? "Generating token..." : "Connect Telegram"}
+                    </motion.button>
+
+                    <div className="text-center">
+                      <a
+                        href={`https://t.me/${botUsername}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline inline-flex items-center gap-1"
+                      >
+                        Just want to chat with the bot without linking? Open Bot
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-[16px] p-4 space-y-3">
+                      <p className="text-sm font-semibold text-gray-900 dark:text-white">Follow these steps:</p>
+                      <ol className="text-xs space-y-2.5 text-gray-600 dark:text-gray-400 list-decimal pl-4">
+                        <li>Click the button below to open our bot on Telegram.</li>
+                        <li>Press <strong>Start</strong> inside the Telegram chat.</li>
+                        <li>Wait a few seconds, then click <strong>Refresh Link Status</strong> below.</li>
+                      </ol>
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                      <motion.a
+                        href={telegramLinkData.link_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        whileTap={{ scale: 0.98 }}
+                        className="w-full bg-sky-500 hover:bg-sky-600 text-white rounded-[16px] py-4 font-bold text-center flex items-center justify-center gap-2"
+                      >
+                        Open Bot in Telegram
+                        <ExternalLink className="w-4 h-4" />
+                      </motion.a>
+
+                      <motion.button
+                        whileTap={{ scale: 0.98 }}
+                        onClick={fetchTelegramStatusData}
+                        disabled={isTelegramLoading}
+                        className="w-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 rounded-[16px] py-4 font-bold flex items-center justify-center gap-2"
+                      >
+                        <RefreshCw className={`w-4 h-4 ${isTelegramLoading ? "animate-spin" : ""}`} />
+                        Refresh Link Status
+                      </motion.button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </BottomSheet>
       </div>
     </>
   );
