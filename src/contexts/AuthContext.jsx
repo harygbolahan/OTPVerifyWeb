@@ -35,15 +35,22 @@ export const AuthProvider = ({ children }) => {
     const userData = localStorage.getItem('user_data');
     const token = localStorage.getItem('auth_token');
 
-    if (token && userData) {
+    if (token && userData && token !== 'undefined' && userData !== 'undefined') {
       try {
         const parsedUser = JSON.parse(userData);
-        setUser(parsedUser);
-        setIsAuthenticated(true);
+        if (parsedUser) {
+          setUser(parsedUser);
+          setIsAuthenticated(true);
+        } else {
+          logout();
+        }
       } catch (error) {
         console.error('Failed to parse user data:', error);
         logout();
       }
+    } else {
+      // Clear invalid or missing session data
+      logout();
     }
     setLoading(false);
   }, [logout]);
@@ -70,7 +77,12 @@ export const AuthProvider = ({ children }) => {
       });
 
       // Extract token and user data from response
-      const { access_token, user } = response;
+      const { access_token, user } = response || {};
+
+      if (!access_token || !user) {
+        const errorMessage = response?.message || response?.error || 'Invalid credentials';
+        return { success: false, error: errorMessage };
+      }
 
       // Save token and user data to localStorage
       localStorage.setItem('auth_token', access_token);
@@ -104,7 +116,12 @@ export const AuthProvider = ({ children }) => {
       });
 
       // Extract token and user data from response
-      const { access_token, user } = response;
+      const { access_token, user } = response || {};
+
+      if (!access_token || !user) {
+        const errorMessage = response?.message || response?.error || 'Registration failed';
+        return { success: false, error: errorMessage };
+      }
 
       // Save token and user data to localStorage
       localStorage.setItem('auth_token', access_token);

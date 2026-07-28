@@ -47,12 +47,13 @@ export default function Orders() {
 
   // Track new orders and store their creation time
   useEffect(() => {
-    if (orders.length > 0) {
+    const safeOrders = Array.isArray(orders) ? orders : [];
+    if (safeOrders.length > 0) {
       const now = Date.now();
       const updatedTimes = { ...orderCreationTimes };
       let hasNewOrders = false;
 
-      orders.forEach((order) => {
+      safeOrders.forEach((order) => {
         // Only track pending_sms orders that we haven't seen before
         if (
           order.status === "pending_sms" &&
@@ -101,8 +102,9 @@ export default function Orders() {
 
   // Auto-open order details if navigated from purchase
   useEffect(() => {
-    if (location.state?.openOrderId && orders.length > 0) {
-      const order = orders.find(
+    const safeOrders = Array.isArray(orders) ? orders : [];
+    if (location.state?.openOrderId && safeOrders.length > 0) {
+      const order = safeOrders.find(
         (o) =>
           o.number_order_id === location.state.openOrderId ||
           o.id === location.state.openOrderId,
@@ -125,12 +127,13 @@ export default function Orders() {
 
   // Group orders by status
   const ordersData = useMemo(() => {
-    const all = [...orders]; // All orders
+    const safeOrders = Array.isArray(orders) ? orders : [];
+    const all = [...safeOrders]; // All orders
     const active = [];
     const completed = [];
     const cancelled = [];
 
-    orders.forEach((order) => {
+    safeOrders.forEach((order) => {
       if (order.status === "pending_sms" || order.status === "active") {
         active.push(order);
       } else if (order.status === "completed") {

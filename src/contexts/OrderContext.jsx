@@ -149,10 +149,20 @@ export const OrderProvider = ({ children }) => {
     try {
       setLoading(true);
       const response = await apiClient.get("/user/service/numbers");
-      setOrders(response);
-      return response;
+      const safeOrders = Array.isArray(response)
+        ? response
+        : Array.isArray(response?.numbers)
+        ? response.numbers
+        : Array.isArray(response?.orders)
+        ? response.orders
+        : Array.isArray(response?.data)
+        ? response.data
+        : [];
+      setOrders(safeOrders);
+      return safeOrders;
     } catch (err) {
       showError(err.message || "Failed to fetch orders");
+      setOrders([]);
       return [];
     } finally {
       setLoading(false);

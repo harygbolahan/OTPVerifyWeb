@@ -48,10 +48,11 @@ export default function Dashboard() {
 
   // Calculate stats from orders
   const stats = useMemo(() => {
-    const completedOrders = orders.filter(
+    const safeOrders = Array.isArray(orders) ? orders : [];
+    const completedOrders = safeOrders.filter(
       (o) => o.status === "completed",
     ).length;
-    const activeOrders = orders.filter(
+    const activeOrders = safeOrders.filter(
       (o) => o.status === "pending_sms" || o.status === "active",
     ).length;
 
@@ -63,6 +64,7 @@ export default function Dashboard() {
 
   // Get recent activities (last 5 orders)
   const recentActivations = useMemo(() => {
+    const safeOrders = Array.isArray(orders) ? orders : [];
     const getServiceIcon = (serviceName) => {
       const iconMap = {
         Whatsapp: MessageCircle,
@@ -87,7 +89,7 @@ export default function Dashboard() {
       });
     };
 
-    return orders.slice(0, 3).map((order) => ({
+    return safeOrders.slice(0, 3).map((order) => ({
       service: order.service_name,
       number: order.number || "Waiting...",
       status:
