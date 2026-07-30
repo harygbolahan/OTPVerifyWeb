@@ -83,15 +83,15 @@ export default function Support() {
   const botUsername = (config?.tg_bot_username || "otpverifytestbot").replace("@", "");
 
   const supportOptions = [
-    {
-      title: "Telegram Support Bot",
-      description: "Chat with our automated assistant & live agents",
-      icon: <Send className="w-6 h-6" />,
-      action: handleOpenTelegramSheet,
-      color: "bg-purple-500",
-      lightColor: "bg-purple-50 dark:bg-purple-900/20",
-      textColor: "text-purple-600 dark:text-purple-400",
-    },
+    // {
+    //   title: "Telegram Support Bot",
+    //   description: "Chat with our automated assistant & live agents",
+    //   icon: <Send className="w-6 h-6" />,
+    //   action: handleOpenTelegramSheet,
+    //   color: "bg-purple-500",
+    //   lightColor: "bg-purple-50 dark:bg-purple-900/20",
+    //   textColor: "text-purple-600 dark:text-purple-400",
+    // },
     {
       title: "Telegram DM",
       description: "Get help via Telegram DM",
