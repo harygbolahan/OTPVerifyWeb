@@ -7,7 +7,7 @@ import { useSiteConfig } from "@/contexts/SiteConfigContext";
 import AuthLayout from "@/layouts/AuthLayout";
 
 const ThankYou = () => {
-  const [countdown, setCountdown] = useState(5);
+  const [countdown, setCountdown] = useState(20);
   const colors = useSiteColors();
   const { config } = useSiteConfig();
   const navigate = useNavigate();
