@@ -44,10 +44,25 @@ export const SERVER_CONFIGS = {
     providerTiming: null,
     defaultCountry: "0",
   },
+  7: {
+    type: "all_countries_simple",
+    steps: ["country", "service", "confirm"],
+    hasCountries: true,
+    hasProvider: false,
+    providerTiming: null,
+  },
 };
 
 export const getServerConfig = (serverId) => {
-  return SERVER_CONFIGS[serverId] || null;
+  return (
+    SERVER_CONFIGS[serverId] || {
+      type: "all_countries_simple",
+      steps: ["country", "service", "confirm"],
+      hasCountries: true,
+      hasProvider: false,
+      providerTiming: null,
+    }
+  );
 };
 
 export const getStepLabel = (step) => {

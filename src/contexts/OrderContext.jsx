@@ -57,9 +57,9 @@ export const OrderProvider = ({ children }) => {
         setLoading(true);
         let url = `/user/service/${serverId}/services`;
 
-        // Server 3 and 5 support provider filtering
-        if (provider && (serverId === 3 || serverId === 5)) {
-          url += `?provider=${provider}`;
+        // Server 3, 5, and 7 support provider/country filtering
+        if (provider && (serverId === 3 || serverId === 5 || serverId === 7)) {
+          url += `?provider=${encodeURIComponent(provider)}`;
         }
 
         const response = await apiClient.get(url);

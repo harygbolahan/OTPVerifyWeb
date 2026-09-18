@@ -144,8 +144,8 @@ export default function BuyNumber() {
       return;
     }
 
-    // Handle Servers 2, 4, 5 - fetch countries
-    if (config.hasCountries) {
+    // Handle Servers 2, 4, 5, 7 - fetch countries
+    if (config?.hasCountries) {
       const countriesData = await fetchCountries(serverId);
       if (countriesData && countriesData.countries) {
         setCountries(countriesData.countries);
@@ -187,8 +187,8 @@ export default function BuyNumber() {
 
     const serverId = selectedServer.id;
 
-    // Server 5: Fetch services filtered by country
-    if (serverId === 5) {
+    // Server 5 and 7: Fetch services filtered by country
+    if (serverId === 5 || serverId === 7) {
       const servicesData = await fetchServices(serverId, country.code);
       if (servicesData && servicesData.services) {
         setServices(servicesData.services);
@@ -278,7 +278,7 @@ export default function BuyNumber() {
     const config = getServerConfig(serverId);
 
     // Determine country code
-    let countryCode = config.defaultCountry || "0";
+    let countryCode = config?.defaultCountry || "0";
     if (selectedCountry) {
       countryCode = selectedCountry.code;
     }
@@ -305,7 +305,7 @@ export default function BuyNumber() {
     const config = getServerConfig(serverId);
 
     // Determine country code
-    let countryCode = config.defaultCountry || "0";
+    let countryCode = config?.defaultCountry || "0";
     if (selectedCountry) {
       countryCode = selectedCountry.code;
     }
