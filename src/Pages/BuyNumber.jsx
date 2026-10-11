@@ -258,8 +258,7 @@ export default function BuyNumber() {
           const rateB = parseFloat(b.rate) || 0;
           return rateB - rateA;
         });
-        // Only show the provider with the highest success rate
-        setProviders(sortedProviders.length > 0 ? [sortedProviders[0]] : []);
+        setProviders(sortedProviders);
       }
       return;
     }
@@ -859,14 +858,25 @@ export default function BuyNumber() {
                       key={index}
                       whileTap={{ scale: 0.98 }}
                       onClick={() => handleProviderSelectForServer5(provider)}
-                      className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm hover:shadow-md transition-all border border-gray-100 dark:border-gray-700 text-left group"
+                      className={`rounded-xl p-4 shadow-sm hover:shadow-md transition-all text-left group ${
+                        index === 0 && parseFloat(provider.rate) > 0
+                          ? "border-2 border-green-500 ring-2 ring-green-500/20 bg-green-50 dark:bg-green-900/20"
+                          : "bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700"
+                      }`}
                     >
                       <div className="flex items-center justify-between w-full">
                         <div className="flex items-center gap-4 grow min-w-0">
                           <div className="flex flex-col min-w-0">
-                            <p className="font-bold text-gray-900 dark:text-white truncate">
-                              {provider.name}
-                            </p>
+                            <div className="flex items-center gap-2 min-w-0">
+                              <p className="font-bold text-gray-900 dark:text-white truncate">
+                                {provider.name}
+                              </p>
+                              {index === 0 && parseFloat(provider.rate) > 0 && (
+                                <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-green-500 text-white">
+                                  Recommended
+                                </span>
+                              )}
+                            </div>
                             <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1">
                               <p className="text-[10px] text-gray-500 dark:text-gray-400">
                                 Code: {provider.code}
@@ -889,16 +899,16 @@ export default function BuyNumber() {
                             )}
                             {provider.rate !== undefined && (
                               <div className="flex items-center gap-1.5">
-                                {/* <div className={`w-1.5 h-1.5 rounded-full ${
-                                  parseFloat(provider.rate) > 70 ? 'bg-green-500' : 
+                                <div className={`w-1.5 h-1.5 rounded-full ${
+                                  parseFloat(provider.rate) > 70 ? 'bg-green-500' :
                                   parseFloat(provider.rate) > 40 ? 'bg-orange-500' : 'bg-red-500'
-                                }`} /> */}
-                                {/* <p className={`text-[11px] font-bold ${
-                                  parseFloat(provider.rate) > 70 ? 'text-green-600 dark:text-green-400' : 
+                                }`} />
+                                <p className={`text-[11px] font-bold ${
+                                  parseFloat(provider.rate) > 70 ? 'text-green-600 dark:text-green-400' :
                                   parseFloat(provider.rate) > 40 ? 'text-orange-600 dark:text-orange-400' : 'text-red-600 dark:text-red-400'
                                 }`}>
                                   {provider.rate}% Success
-                                </p> */}
+                                </p>
                               </div>
                             )}
                           </div>
